@@ -70,6 +70,12 @@ service de reconnaissance vocale. L'API payante de Mistral ne s'en sert pas pour
 entraîner ses modèles et le conserve au plus 30 jours pour détecter les abus. Les
 téléphones ne reçoivent que le texte des sous-titres. Les textes restent sur votre serveur.
 
+Chaque copie a une page, **L'intelligence artificielle dans cette application** (`/ai`, en
+français et en anglais), qui explique simplement où l'IA sert et où elle ne sert pas : pour
+créer l'application, pour rédiger les textes du site, pour l'écoute pendant un spectacle, mais
+jamais pour écrire ou traduire les sous-titres. Celle d'Odyssey :
+[cc.odysseytheatre.ca/ai](https://cc.odysseytheatre.ca/ai).
+
 ## Questions et suggestions
 
 Ouvrez une [demande (issue)](../../issues), en français ou en anglais. Pour signaler un

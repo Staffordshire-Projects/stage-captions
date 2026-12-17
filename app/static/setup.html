@@ -4,18 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Run a demo – Odyssey phone captions</title>
+<title>Run captions – Odyssey phone captions</title>
 <link rel="stylesheet" href="/static/app.css">
 </head>
 <body>
 <header class="top">
 <div class="brand"><b>Odyssey Theatre</b><span>Phone captions</span></div>
 <nav aria-label="Main">
-<a href="/setup" aria-current="page">Run a demo</a>
+<a href="/setup" aria-current="page">Run captions</a>
 <a href="/setup/captions" id="navCaptions" hidden>Productions and captions</a>
 <a href="/setup/passwords" id="navPasswords" hidden>Passwords</a>
 <a href="/help" target="_blank">Help</a>
 <a href="/logout">Sign out</a>
+<a href="/lang/fr?next=__HERE__" lang="fr" hreflang="fr">Français</a>
 </nav>
 </header>
 <main>
@@ -62,7 +63,7 @@
 
 <section class="card" id="videoCard" style="padding:0;overflow:hidden;gap:0" aria-labelledby="video-h">
 <h2 id="video-h" style="padding:18px 24px 6px">2. Play the video</h2>
-<p class="muted" style="margin:0;padding:0 24px 14px">Start it from the beginning of the play, after any ad. Captions begin once the app recognises a line.</p>
+<p class="muted" style="margin:0;padding:0 24px 14px">Start it from the beginning of the play, after any ad. Captions begin once the app recognizes a line.</p>
 <div id="videoBox"></div>
 </section>
 
@@ -90,7 +91,7 @@
 <aside class="card side" aria-labelledby="phones-h">
 <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap">
 <h2 id="phones-h">3. Guests scan the code</h2>
-<span id="phoneCount" style="color:var(--ok);font-weight:700">0 connected</span>
+<span id="phoneCount" style="color:var(--ok);font-weight:700">0 phones connected</span>
 </div>
 <div style="padding:16px;border:1px solid var(--line);border-radius:12px"><img src="/qr.svg" alt="QR code for guests' phones" style="width:100%;display:block"></div>
 <div style="text-align:center;display:flex;flex-direction:column;gap:4px">
@@ -118,7 +119,7 @@
 <div style="display:flex;flex-direction:column;gap:16px;margin-top:16px">
 <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end">
 <label class="field" style="flex:1 1 320px">Theatre name <span class="muted" style="font-size:14px">(shown on every screen and the QR sign)</span>
-<input id="theatreName" type="text" maxlength="60" autocomplete="off"></label>
+<input id="theatreName" type="text" maxlength="60" autocomplete="off" placeholder="Type your theatre's name"></label>
 <button id="saveTheatre" type="button">Save name</button>
 </div>
 <div class="grid2" style="gap:12px 32px">
@@ -153,7 +154,7 @@
 </div>
 <div id="humanBox" class="alert" style="background:var(--chip)" hidden>
 <span><b>Backup Next page:</b> <a href="/next" target="_blank"><span id="nextAddress"></span></a></span>
-<span class="muted">Sign in there as operator. Automatic captions pause while a person is cueing.</span>
+<span class="muted">Sign in there as Captions operator. Automatic captions pause while a person is cueing.</span>
 </div>
 </div>
 </details>

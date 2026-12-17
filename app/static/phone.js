@@ -40,7 +40,11 @@
   const t = (k) => (T[lang === 'fr' ? 'fr' : 'en'])[k];
   // Which play: /p/<id> (from the QR code) or ?p=<id>. Without one, the phone shows a list.
   const PID = decodeURIComponent((location.pathname.match(/^\/p\/([^/]+)/) || [])[1] || new URLSearchParams(location.search).get('p') || '');
-  const Q = PID ? '?p=' + encodeURIComponent(PID) : '';
+  // A demo visitor's own try: /d/<room>. It is private: no list of plays, no following other plays,
+  // no staff sign-in (it is shown inside the demo page, and on the visitor's own phone).
+  const ROOM = decodeURIComponent((location.pathname.match(/^\/d\/([^/]+)/) || [])[1] || '');
+  if (ROOM) document.documentElement.classList.add('room');
+  const Q = ROOM ? '?d=' + encodeURIComponent(ROOM) : PID ? '?p=' + encodeURIComponent(PID) : '';
 
   // ---------- keep the screen on ----------
   let lock = null, noSleep = null;
@@ -86,20 +90,25 @@
     });
   }
 
+  // Inside the demo page, tell it which screen the phone shows, so it can say what to do next.
+  function tell(name) {
+    if (ROOM && window.parent !== window) { try { window.parent.postMessage({ demoPhone: name }, location.origin); } catch { /* fine */ } }
+  }
+
   function showLang() {
     // One big button per language: one tap moves on, no list to open and no Continue to find
     // (10 December demo: older guests were confused when they had to scroll for a button).
     // A play captioned in one language: nothing to choose, go straight to text size (10 December).
     const only = languages();
     if (state && state.production && only.length === 1) { lang = only[0].code; store.set('lang', lang); showSize(); return; }
-    screen = 'lang'; document.documentElement.lang = 'fr'; use('t-lang');
+    screen = 'lang'; tell('lang'); document.documentElement.lang = 'fr'; use('t-lang');
     showName(app.querySelector('[data-title]'), state && state.production);
     const box = app.querySelector('[data-langs]');
     for (const l of languages()) {
       const b = el('button', 'langbtn'); b.type = 'button'; b.dataset.code = l.code;
       const n = el('span', null, l.name); n.lang = l.code; b.appendChild(n);
       b.insertAdjacentHTML('beforeend', '<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFB547" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg>');
-      b.onclick = () => { lang = l.code; store.set('lang', lang); showSize(); };
+      b.onclick = () => { lang = l.code; store.set('lang', lang); history.pushState({ s: 'size' }, ''); showSize(); };
       box.appendChild(b);
     }
     paintOther();
@@ -107,25 +116,28 @@
 
   // Text size, with a sample line at that size, and Start captions right under it (no scrolling).
   function showSize() {
-    screen = 'size'; document.documentElement.lang = lang === 'fr' ? 'fr' : 'en'; use('t-size');
+    screen = 'size'; tell('size'); document.documentElement.lang = lang === 'fr' ? 'fr' : 'en'; use('t-size');
     app.querySelectorAll('[data-t]').forEach((e) => { e.textContent = t(e.dataset.t); });
     app.querySelector('[data-sample]').lang = lang === 'fr' ? 'fr' : 'en';
     paintOther();
     const back = app.querySelector('[data-back]');
-    if (languages().length === 1) back.hidden = true; else back.onclick = showLang;
+    if (languages().length === 1) back.hidden = true;
+    else back.onclick = () => { if (history.state && history.state.s === 'size') history.back(); else showLang(); };
     const sizes = () => {
       app.querySelectorAll('[data-size]').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.size === size)));
       app.querySelector('[data-sample]').style.setProperty('--size', size + 'px');
     };
     app.querySelectorAll('[data-size]').forEach((b) => { b.onclick = () => { size = +b.dataset.size; sizes(); }; });
     sizes();
-    app.querySelector('[data-start]').onclick = startReading;
+    app.querySelector('[data-start]').onclick = () => { history.pushState({ s: 'read' }, ''); startReading(); };
   }
 
   function startReading() { store.set('size', size); wake(); goFull(); showRead(); }
 
   // ---------- full screen (Android and most computers; iPhones don't allow it for web pages) ----------
-  const canFull = !!(document.fullscreenEnabled && document.documentElement.requestFullscreen);
+  // Not inside the demo page: the small phone there filled the whole screen (15 December:
+  // "Then page disappeared").
+  const canFull = window.parent === window && !!(document.fullscreenEnabled && document.documentElement.requestFullscreen);
   function goFull() {
     if (canFull && !document.fullscreenElement) document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
   }
@@ -143,9 +155,9 @@
 
   let fadeTimer = null;
   function showRead() {
-    screen = 'read'; document.documentElement.lang = lang === 'fr' ? 'fr' : 'en'; use('t-read');
+    screen = 'read'; tell('read'); document.documentElement.lang = lang === 'fr' ? 'fr' : 'en'; use('t-read');
     document.documentElement.style.setProperty('--size', size + 'px');
-    app.querySelector('[data-settings]').onclick = (e) => { e.stopPropagation(); showSize(); };
+    app.querySelector('[data-settings]').onclick = (e) => { e.stopPropagation(); history.pushState({ s: 'size' }, ''); showSize(); };
     app.querySelector('[data-settings]').setAttribute('aria-label', t('settings'));
     app.querySelector('[data-full]').onclick = (e) => {
       e.stopPropagation();
@@ -237,7 +249,11 @@
     draw();
   }
   async function fetchState() {
-    try { const r = await fetch('/state' + Q, { cache: 'no-store' }); if (r.ok) apply(await r.json()); } catch { /* offline */ }
+    try {
+      const r = await fetch('/state' + Q, { cache: 'no-store' });
+      if (r.ok) apply(await r.json());
+      else if (ROOM && r.status === 404) ended();
+    } catch { /* offline */ }
   }
   let tries = 0;
   function connect() {
@@ -252,6 +268,7 @@
       });
     };
     ws.onclose = () => {
+      if (over) return;
       connected = false; draw(); tries++;
       setTimeout(connect, Math.min(1000 * tries, 5000));
       if (tries > 2) fetchState();
@@ -300,6 +317,26 @@
     } catch { /* offline: try again later */ }
   }
 
+  // A demo try that the server has forgotten (closed long ago, or the server restarted).
+  let over = false;
+  function ended() {
+    over = true; screen = 'ended'; app.innerHTML = '';
+    const box = el('div', 'page');
+    box.appendChild(el('p', 'sub', 'Cet essai est terminé. Choisissez une scène à nouveau sur l’ordinateur.'));
+    const en = el('p', 'sub', 'This try has ended. Choose a scene again on the computer.'); en.lang = 'en';
+    box.appendChild(en); app.appendChild(box);
+  }
+
+  // The phone's Back button (or the browser's) goes to the previous screen instead of leaving the
+  // captions (15 December: Back took her out of the app).
+  history.replaceState({ s: 'lang' }, '');
+  window.addEventListener('popstate', (e) => {
+    if (over || screen === 'plays') return;
+    const to = e.state && e.state.s;
+    if (to === 'read') showRead(); else if (to === 'size') showSize(); else showLang();
+  });
+
+  if (ROOM) { showLang(); fetchState().then(() => { if (!over) connect(); }); return; }
   if (!PID) { choosePlay(); return; }
   setInterval(followLive, 8000);
   followLive();

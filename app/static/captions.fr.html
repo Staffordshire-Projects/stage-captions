@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Productions et sous-titres – Sous-titres sur téléphone – Odyssey Theatre</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header class="top">
+<div class="brand"><b>Odyssey Theatre</b><span>Sous-titres sur téléphone</span></div>
+<nav aria-label="Menu principal">
+<a href="/setup">Lancer les sous-titres</a>
+<a href="/setup/captions" aria-current="page">Productions et sous-titres</a>
+<a href="/setup#settings" id="navSettings" hidden>Réglages</a>
+<a href="/setup/passwords">Mots de passe</a>
+<a href="/help" target="_blank">Aide</a>
+<a href="/logout">Se déconnecter</a>
+<a href="/lang/en?next=__HERE__" lang="en" hreflang="en">English</a>
+</nav>
+</header>
+<main style="flex-direction:row;flex-wrap:wrap;align-items:flex-start">
+<section class="card" style="flex:1 1 300px;min-width:0;gap:12px" aria-labelledby="list-h">
+<h2 id="list-h">Productions</h2>
+<div class="prodlist" id="list" style="display:flex;flex-direction:column;gap:12px"></div>
+<button id="addBtn" type="button" style="border-style:dashed;border-color:#8A94A3">+ Ajouter une production</button>
+</section>
+
+<div class="grow" id="editor" hidden>
+<section class="card" aria-labelledby="edit-h">
+<h2 id="edit-h" style="font-size:22px"></h2>
+<div class="grid2">
+<label class="field">Nom en anglais<input type="text" id="title" lang="en"></label>
+<label class="field">Nom en français<input type="text" id="titleFr"></label>
+<label class="field">Auteur ou autrice en anglais<input type="text" id="author" lang="en" placeholder="Par exemple Molière"></label>
+<label class="field">Auteur ou autrice en français<input type="text" id="authorFr" placeholder="Laissez vide si c’est le même"></label>
+<label class="field">Lien YouTube<input type="url" id="youtube" placeholder="https://www.youtube.com/watch?v=…"></label>
+<label class="field">Les comédiens parlent<select id="spoken"><option value="fr">français</option><option value="en">anglais</option></select></label>
+</div>
+<p class="muted" style="margin:0">Les téléphones montrent le nom seulement quand les deux sont remplis, parce que tout ce que le public voit avant de choisir une langue doit être en français et en anglais. Si le nom est le même dans les deux langues, tapez-le deux fois. L’auteur ou l’autrice est indiqué entre parenthèses après le nom, dans chaque langue. Si l’auteur est le même dans les deux, tapez-le une fois, en anglais.</p>
+<div style="display:flex;gap:12px;flex-wrap:wrap">
+<button id="saveDetails" class="primary" type="button">Enregistrer les détails</button>
+<button id="deleteBtn" type="button" style="border-color:var(--danger);color:var(--danger)">Supprimer la production</button>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:8px">
+<span style="font-weight:700;font-size:15px">Tableau de sous-titres</span>
+<label for="file" class="drop" id="drop">
+<svg aria-hidden="true" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#0B5A78" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"></path><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"></path></svg>
+<span style="font-size:18px;font-weight:700">Déposez le tableau de sous-titres ici, ou choisissez un fichier</span>
+<span class="muted">Excel, téléchargement Google Sheets ou CSV. Une ligne par réplique.</span>
+<input id="file" type="file" accept=".csv,.xlsx,.tsv,.txt">
+</label>
+<p class="muted" style="margin:0">Une colonne par langue, par exemple <strong style="color:var(--ink)">Français</strong> et <strong style="color:var(--ink)">English</strong>, ou une seule des deux. Chaque langue du tableau doit être remplie à chaque ligne. Mettez le nom de chaque personnage à côté de chaque langue : <strong style="color:var(--ink)">personnage Français</strong>, <strong style="color:var(--ink)">personnage English</strong>. Ajoutez une colonne pour toute autre langue (par exemple Español, avec <strong style="color:var(--ink)">personnage Español</strong>) et elle apparaît dans la liste des langues des téléphones. <a href="/setup/template.csv">Télécharger un modèle vide</a> · <a href="/help#table" target="_blank">Comment faire un tableau de sous-titres</a></p>
+<p id="current" class="muted" style="margin:0"></p>
+</div>
+</section>
+
+<section class="card" id="namesCard" hidden aria-labelledby="names-h">
+<h2 id="names-h">Noms des personnages</h2>
+<p class="muted" style="margin:0">Les noms que les téléphones montrent au-dessus de chaque réplique, tirés du tableau de sous-titres. Les noms en gris manquent dans cette langue : les téléphones montrent alors le nom de la colonne <strong>personnage</strong>, ou le nom français. Pour changer un nom, corrigez le tableau et téléversez-le de nouveau. <a href="/help#names" target="_blank">Aide sur les noms des personnages</a></p>
+<div class="scroll"><table id="namesTable"></table></div>
+</section>
+
+<section class="card" id="checkCard" hidden aria-labelledby="check-h">
+<h2 id="check-h">Vérifier avant d’enregistrer</h2>
+<div id="verdict" class="alert" role="alert"></div>
+<div class="chips" id="checkChips"></div>
+<div id="checkNotes" class="alert warn" role="status" hidden></div>
+<div id="checkNamesWrap" hidden style="display:flex;flex-direction:column;gap:8px">
+<span style="font-weight:700;font-size:15px">Noms des personnages</span>
+<div class="scroll"><table id="checkNames"></table></div>
+</div>
+<div class="scroll"><table id="preview"></table></div>
+<div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:flex-end">
+<button id="againBtn" type="button">Téléverser un tableau corrigé</button>
+<button id="saveCaptions" class="primary" type="button" disabled>Enregistrer les sous-titres</button>
+</div>
+</section>
+</div>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script src="/static/captions.js"></script>
+</body>
+</html>

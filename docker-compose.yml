@@ -14,6 +14,9 @@ services:
       THEATRE_NAME: ${THEATRE_NAME:-}
       OWN_DOMAIN: ${OWN_DOMAIN:-odysseytheatre.ca}
       TRY_IT: ${TRY_IT:-0}
+      DEMO: ${DEMO:-0}
+      DEMO_MAX_LIVE: ${DEMO_MAX_LIVE:-2}
+      DEMO_DAILY_MINUTES: ${DEMO_DAILY_MINUTES:-180}
       SPEECH_SERVICE: ${SPEECH_SERVICE:-mistral}
       STT_MODEL: ${STT_MODEL:-nvidia/nemotron-3.5-asr-streaming-multilingual-0.6b}
       ELEVENLABS_API_KEY: ${ELEVENLABS_API_KEY}

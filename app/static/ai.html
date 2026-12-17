@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- How this app uses AI (17 December 2026: a theatre with a "no-AI" policy asked;
+     "The app's use of AI should be described neutrally (not persuasively)"). Text agreed in the maintainer's draft
+     "How this app uses AI (draft)". Change this page whenever what the app sends to AI services,
+     or the listening service, changes (see also privacy.html and SOUND in app/main.py). -->
+<title>How this app uses AI – Odyssey phone captions</title>
+<link rel="stylesheet" href="/static/app.css">
+<style>
+.help{max-width:860px}
+.help h2{font-size:24px;margin-top:8px}
+.help p,.help li{font-size:17px;line-height:1.55}
+.help ul{padding-left:24px;margin:0;display:flex;flex-direction:column;gap:8px}
+@media print{.top,.noprint{display:none}.card{border:none;padding:0}}
+</style>
+</head>
+<body>
+<header class="top">
+<div class="brand"><b>Odyssey Theatre</b><span>Phone captions</span></div>
+<nav aria-label="Main">
+<a href="/help">Help</a>
+<a href="/privacy">Privacy</a>
+<a href="/lang/fr?next=__HERE__" lang="fr" hreflang="fr">Français</a>
+</nav>
+</header>
+<main class="help">
+
+<section class="card">
+<h1 style="font-size:30px">How this app uses AI</h1>
+<p style="margin:0">This page explains how Stage Captions uses artificial intelligence (AI).</p>
+</section>
+
+<section class="card" aria-labelledby="build-h">
+<h2 id="build-h">1. Building the app</h2>
+<p style="margin:0">A volunteer at <a href="https://www.odysseytheatre.ca" target="_blank" rel="noopener">Odyssey&#32;Theatre</a> created the app using AI coding assistants: Claude (by Anthropic) and, for an early test version, Codex (by OpenAI).</p>
+<p style="margin:0">The app is built from free, open-source software made by other people: the Python programming language, aiohttp (runs the website), openpyxl (reads caption spreadsheets), segno (makes QR codes), NoSleep.js (keeps phone screens on), and the Atkinson Hyperlegible and Space Grotesk fonts. Its server runs on Linux, it is hosted by Elestio on an OVHcloud server, and its code is kept on GitHub. We cannot tell whether AI was used to make each of these. Many of them, including Python, now accept work done with AI tools, as long as a person checks it (<a href="https://devguide.python.org/getting-started/ai-tools/" target="_blank" rel="noopener">Python’s guidelines for using AI tools</a>).</p>
+</section>
+
+<section class="card" aria-labelledby="words-h">
+<h2 id="words-h">2. The words on this website</h2>
+<p style="margin:0">The instructions, menus and Help pages are in French and English. They were written by a person working with Claude. The website’s only purpose is to make the application usable. When the content changes in one language, Claude writes the same change in the other language, then compares the two to check that both are clear and say the same thing. The website text is part of the application’s code, which is published as open-source software on GitHub: <a href="https://github.com/Staffordshire-Projects/stage-captions" target="_blank" rel="noopener">github.com/Staffordshire-Projects/stage-captions</a>.</p>
+</section>
+
+<section class="card" aria-labelledby="captions-h">
+<h2 id="captions-h">3. The captions</h2>
+<p style="margin:0">Each theatre writes its own captions, in several languages if it wishes, and uploads them as a spreadsheet. The application shows the captions exactly as they are in the spreadsheet. It does not write, translate or change the text. If a row is missing one of the theatre’s languages, the application refuses the file instead of filling the gap by machine translation. Some phones have automatic translation settings, so the caption page has a hidden instruction that turns automatic translation off.</p>
+<p style="margin:0">After the performance run, the theatre deletes the spreadsheet.</p>
+</section>
+
+<section class="card" aria-labelledby="show-h">
+<h2 id="show-h">4. During the performance</h2>
+<p style="margin:0">During a performance, a laptop computer sends the sound from the stage microphones to the application’s server, in Beauharnois, Quebec. The server passes the sound to Mistral AI, a French company, which turns speech into text. The application compares that text with the uploaded script, using ordinary word matching (not AI), and moves to the next caption only when it finds a clear match.</p>
+<p style="margin:0">Besides the sound, the application sends up to 100 character names and capitalized words from the spreadsheet to the speech service, to help it spell them.</p>
+<p style="margin:0">Guests never see the text that Mistral produces. The application keeps it in the server’s memory only until captions are next started, so that staff can check that the captions worked. The application and the server do not record or save the sound. Mistral does not use the sound to train its systems. It keeps the sound for up to 30 days to check for abuse, then deletes it.</p>
+<p style="margin:0">As an alternative to AI-supported captioning, a staff member can show each caption by pressing Next, by hand, at the right moment.</p>
+</section>
+
+<section class="card" aria-labelledby="unused-h">
+<h2 id="unused-h">Not in use</h2>
+<p style="margin:0">The application contains a hidden, partly built feature called “AI guesses” that could show guests a live AI-generated transcription of what the performers actually say. In the future it might be turned on for performances that include improvisation, or for public speeches and religious services. It is not planned at this point; it is not accurate enough.</p>
+</section>
+
+<p style="margin:0;text-align:center">Updated 17 December 2026 · <a href="/privacy">Privacy · Confidentialité</a></p>
+</main>
+</body>
+</html>

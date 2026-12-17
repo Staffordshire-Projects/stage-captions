@@ -92,15 +92,17 @@ def read_rows(filename, data):
     return [row for row in csv.reader(io.StringIO(text), dialect)]
 
 
-def check_table(rows, spoken=None):
+def check_table(rows, spoken=None, lang="en"):
     """Check a table. Returns a dict with ok, problems, notes, lines, languages, characters and preview.
     spoken: the language the actors speak; the table needs it, because captions move by matching
-    the actors' words to that column."""
+    the actors' words to that column. lang: the language of the messages, "en" or "fr" (staff screens
+    are bilingual, 15 December)."""
+    t = (lambda en, fr: fr) if lang == "fr" else (lambda en, fr: en)
     rows = [r for r in rows if any(str(c).strip() for c in r)]
     result = {"ok": False, "problems": [], "notes": [], "lines": [], "languages": [], "ignored": [],
               "characters": [], "count": 0}
     if not rows:
-        result["problems"].append("The file has no rows.")
+        result["problems"].append(t("The file has no rows.", "Le fichier n’a aucune ligne."))
         return result
     header = [str(h).strip() for h in rows[0]]
     columns, name_cols, speaker_col = {}, {}, None
@@ -120,12 +122,17 @@ def check_table(rows, spoken=None):
     # Any theatre may caption in one language, Odyssey included (10 December: "all agencies should
     # be able to use one language only including odyssey"). French and English come first when present.
     if not columns:
-        result["problems"].append("No language column. Name a column for the language of the captions, "
-                                  "for example English or Français.")
+        result["problems"].append(t("No language column. Name a column for the language of the captions, "
+                                    "for example English or Français.",
+                                    "Aucune colonne de langue. Donnez à une colonne le nom de la langue des "
+                                    "sous-titres, par exemple Français ou English."))
     elif spoken and spoken not in columns:
-        result["problems"].append(f"The actors speak {language_name(spoken)}, so the table needs a "
-                                  f"{language_name(spoken)} column: the app follows the actors by matching "
-                                  f"their words to it.")
+        result["problems"].append(t(f"The actors speak {language_name(spoken)}, so the table needs a "
+                                    f"{language_name(spoken)} column: the app follows the actors by matching "
+                                    f"their words to it.",
+                                    f"Les comédiens parlent {language_name(spoken)} : le tableau a donc besoin d’une "
+                                    f"colonne {language_name(spoken)}. L’application suit les comédiens en "
+                                    f"comparant leurs mots à cette colonne."))
     for code in name_cols:
         if code not in columns:
             result["ignored"].append(header[name_cols[code]])
@@ -146,19 +153,20 @@ def check_table(rows, spoken=None):
         result["lines"].append({"n": n, "speaker": speaker, "names": names, "text": texts})
     result["count"] = len(body)
     if not body:
-        result["problems"].append("The table has a heading row but no lines.")
+        result["problems"].append(t("The table has a heading row but no lines.",
+                                    "Le tableau a une ligne de titres, mais aucune réplique."))
     result["missing"] = {c: v for c, v in missing.items() if v}
     # Every language the table offers is needed on every line: never filled by machine translation.
     for c in order:
         if missing[c]:
-            extra = " Fill it in or remove that column." if len(order) > 1 else ""
-            result["problems"].append(_missing_text(language_name(c), missing[c], len(body)) + extra)
-    result["characters"], result["notes"] = _characters(result["lines"], order, name_cols)
+            extra = t(" Fill it in or remove that column.", " Remplissez-la ou retirez cette colonne.") if len(order) > 1 else ""
+            result["problems"].append(_missing_text(language_name(c), missing[c], len(body), lang) + extra)
+    result["characters"], result["notes"] = _characters(result["lines"], order, name_cols, lang)
     result["ok"] = not result["problems"]
     return result
 
 
-def _characters(lines, order, name_cols):
+def _characters(lines, order, name_cols, lang="en"):
     """Each character once, with the name used most in each language, and plain notes about
     lines with no name and characters with two names in one language. Notes never block saving."""
     chars, notes = {}, []
@@ -173,24 +181,36 @@ def _characters(lines, order, name_cols):
             continue
         gaps = [l["n"] for l in lines if l["speaker"] and c not in l["names"]]
         if gaps:
-            notes.append(f"{language_name(c)}: no character name on {_numbers(gaps)}. "
+            notes.append(f"{language_name(c)} : aucun nom de personnage {_numbers(gaps, lang)}. "
+                         f"Les téléphones y montrent le nom de la colonne personnage, ou le nom français."
+                         if lang == "fr" else
+                         f"{language_name(c)}: no character name on {_numbers(gaps)}. "
                          f"Phones show the name from the speaker column there, or the French name.")
         for s, per in chars.items():
             if len(per[c]) > 1:
-                notes.append(f"{language_name(c)}: {s} has more than one name ("
-                             + ", ".join(sorted(per[c], key=per[c].get, reverse=True)) + "). Use one name.")
+                both = ", ".join(sorted(per[c], key=per[c].get, reverse=True))
+                notes.append(f"{language_name(c)} : {s} a plus d’un nom ({both}). Utilisez un seul nom."
+                             if lang == "fr" else
+                             f"{language_name(c)}: {s} has more than one name ({both}). Use one name.")
     return out, notes
 
 
-def _numbers(numbers):
-    word = "line" if len(numbers) == 1 else "lines"
+def _numbers(numbers, lang="en"):
+    if lang == "fr":
+        word = "à la ligne" if len(numbers) == 1 else "aux lignes"
+    else:
+        word = "line" if len(numbers) == 1 else "lines"
     return f"{word} " + ", ".join(str(n) for n in numbers[:10]) + (" …" if len(numbers) > 10 else "")
 
 
-def _missing_text(name, numbers, total):
+def _missing_text(name, numbers, total, lang="en"):
+    shown = ", ".join(str(n) for n in numbers[:10]) + (" …" if len(numbers) > 10 else "")
+    if lang == "fr":
+        if len(numbers) == total:
+            return f"{name} : manque sur les {total} lignes."
+        return f"{name} : manque sur {len(numbers)} lignes sur {total} : {shown}."
     if len(numbers) == total:
         return f"{name} is missing on all {total} lines."
-    shown = ", ".join(str(n) for n in numbers[:10]) + (" …" if len(numbers) > 10 else "")
     return f"{name} is missing on {len(numbers)} of {total} lines: {shown}."
 
 

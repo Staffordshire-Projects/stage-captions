@@ -19,7 +19,11 @@ h1{font-size:32px;line-height:1.1}
 .sub{color:#C9CFD8}
 .other{align-self:center;color:#C9CFD8;font-size:17px;min-height:44px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:3px}
 .other[hidden]{display:none}
+.other:hover{color:#FFFFFF}
 .staff{align-self:flex-end;color:#F5F5F5;border:1px solid #4A5361;border-radius:12px;padding:10px 16px;min-height:44px;display:flex;align-items:center;font-size:16px;text-decoration:none}
+.room .staff,.room [data-other]{display:none!important}
+.room,.room body{scrollbar-width:none}
+.staff:hover,.staff:focus-visible{color:#FFFFFF;background:#16191E;border-color:#FFB547}
 .go{display:flex;justify-content:center;align-items:center;min-height:64px;border-radius:14px;background:#FFB547;color:#000;border:none;font-size:21px;font-weight:700;width:100%}
 .langs{display:flex;flex-direction:column;gap:14px}
 .langbtn{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:72px;padding:14px 20px;border-radius:14px;background:#16191E;color:#fff;border:2px solid #FFB547;font-size:24px;font-weight:700;text-align:left}
@@ -86,6 +90,7 @@ h1{font-size:32px;line-height:1.1}
 <p data-none class="sub" style="margin:0;font-size:16px">Les sous-titres n’ont pas encore commencé · <span lang="en">Captions haven’t started yet</span></p>
 <div data-plays style="display:flex;flex-direction:column"></div>
 <div style="flex-grow:1"></div>
+<a class="other" href="/privacy" style="font-size:15px;min-height:40px"><span>Confidentialité · <span lang="en">Privacy</span></span></a>
 </div>
 </template>
 
@@ -102,7 +107,8 @@ h1{font-size:32px;line-height:1.1}
 <div class="langs" role="group" aria-labelledby="lang-l" data-langs></div>
 </div>
 <span class="sub" style="font-size:15px;text-align:center">Aucun compte, aucune application · No account, no app</span>
-<a class="other" href="/" data-other hidden><span>Changer de pièce · <span lang="en">Change play</span></span></a>
+<a class="other" href="/privacy" style="font-size:15px;min-height:40px"><span>Confidentialité · <span lang="en">Privacy</span></span></a>
+<a class="other" href="/guest" data-other hidden><span>Changer de pièce · <span lang="en">Change play</span></span></a>
 </div>
 </template>
 
@@ -118,7 +124,7 @@ h1{font-size:32px;line-height:1.1}
 </div>
 <p class="sample" data-sample data-t="sample"></p>
 <button class="go" type="button" data-start data-t="start"></button>
-<a class="other" href="/" data-other hidden data-t="other"></a>
+<a class="other" href="/guest" data-other hidden data-t="other"></a>
 </div>
 </template>
 

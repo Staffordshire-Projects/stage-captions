@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Try stage captions – Odyssey Theatre</title>
+<link rel="stylesheet" href="/static/app.css">
+<style>
+.intro h1{font-size:30px;line-height:1.15}
+.intro p{margin:0;font-size:18px;max-width:780px}
+.steps{margin:0;padding-left:24px;font-size:18px;line-height:1.6;max-width:780px}
+.scenes{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.scene{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;font-weight:400;padding:16px 18px;border:2px solid var(--line);color:var(--ink);background:#fff;min-height:0}
+.scene:hover{border-color:var(--primary)}
+.scene[aria-pressed=true]{border-color:var(--primary);background:#E6EEF3}
+.scene .fr{font-weight:700;font-size:17px}
+.scene .en{font-size:16px}
+.scene .small{font-size:14px;color:var(--muted)}
+.video{width:100%;aspect-ratio:16/9;border:0;display:block;background:#000}
+.phoneframe{align-self:center;width:300px;max-width:100%;height:620px;border:12px solid var(--ink);border-radius:40px;overflow:hidden;background:#000}
+.phoneframe iframe{width:100%;height:100%;border:0;display:block}
+[hidden]{display:none!important}
+.nextstep{background:#FFF4DC;border:2px solid #FFB547;font-size:19px}
+.glow{box-shadow:0 0 0 4px #FFB547}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:#8A94A3;margin-right:8px}
+.dot.live{background:var(--ok)}.dot.warn{background:#C77700}
+.meter{display:flex;gap:4px}.meter span{width:14px;height:18px;border-radius:3px;background:#D5DBE2}.meter span.on{background:var(--ok)}
+.alert{border-radius:12px;padding:14px 18px;margin:0;font-size:17px}
+.note{background:#FFF4DC;border:2px solid #FFB547}
+details summary{cursor:pointer;font-weight:700;padding:10px 0}
+dialog{max-width:560px;border:none;border-radius:14px;padding:24px}
+dialog::backdrop{background:rgba(20,24,31,.6)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:14px 20px;border-radius:12px;display:none;max-width:90vw;z-index:20}
+</style>
+</head>
+<body>
+<header class="top">
+<div class="brand"><b>Odyssey Theatre</b><span>Stage captions · demo</span></div>
+<nav aria-label="Main">
+<a href="/help" target="_blank">Help</a>
+<a href="/setup">Staff sign-in</a>
+<a href="/lang/fr?next=__HERE__" lang="fr" hreflang="fr">Français</a>
+</nav>
+</header>
+<main>
+<section class="card intro" aria-labelledby="intro-h">
+<h1 id="intro-h">Captions on phones, for live theatre</h1>
+<p id="cantShare" class="alert note" hidden></p>
+<p><b>What it is:</b> a free, open-source tool, made by <a href="https://www.odysseytheatre.ca" target="_blank" rel="noopener">Odyssey&#32;Theatre</a>, that shows the words of a play on audience members’ own phones, line by line, while the actors speak. It helps people who are hard of hearing, and people who don’t speak the language of the play.</p>
+<p><b>How guests use it:</b> they scan a QR code at the theatre, choose French or English and read. No app to install, no account.</p>
+<p><b>How it works:</b> the theatre loads the script before the show. During the show, a laptop listens to the actors and moves the captions to the right line by itself. The words on the phones always come from the script, never from a machine guess. Nobody needs to press a button for each line. Automatic captions can arrive a little late or skip a short line.</p>
+<p><b>Try it on this page:</b> a video of a scene stands in for the actors. Follow the three steps below. The yellow box always says what to do next.</p>
+<p class="muted" style="font-size:16px">You need a computer with Google Chrome or Microsoft Edge. A phone is optional. Each try lasts up to <span id="runMax">15</span> minutes.</p>
+<p id="noSpeech" class="alert note" hidden>The demo can’t listen right now. Please try again later.</p>
+</section>
+
+<section class="card" aria-labelledby="scenes-h">
+<h2 id="scenes-h">Step 1. Choose a scene</h2>
+<div id="scenes" class="scenes"><p class="muted">Loading the scenes…</p></div>
+</section>
+
+<p id="next" class="alert nextstep" aria-live="polite"><b>What to do now:</b> <span id="nextText">Choose a scene in step 1.</span></p>
+
+<div id="tryArea" class="row" style="align-items:stretch">
+<aside class="card" id="phoneCard" aria-labelledby="phone-h" style="flex:0 1 340px;align-items:stretch">
+<h2 id="phone-h">Step 2. Set up the phone</h2>
+<p style="margin:0">This is a guest’s phone. Tap a language, then a text size, then <b>Start captions</b>, as a guest would at the theatre. You can also use your own phone: scan the code below.</p>
+<div class="phoneframe"><iframe id="phone" title="A guest’s phone"></iframe><div id="phoneEmpty" style="color:#C9CFD8;padding:40px 24px;font-size:18px;text-align:center">Choose a scene in step 1.</div></div>
+<div id="ownPhone" hidden style="border-top:1px solid var(--line);padding-top:14px;display:flex;flex-direction:column;gap:10px;align-items:center">
+<h3 style="font-size:17px;align-self:flex-start">Or try it on your own phone</h3>
+<img id="qr" alt="QR code for your phone" style="width:200px;max-width:100%">
+<span class="muted" style="font-size:15px;text-align:center">Scan the code with your phone’s camera, then set it up the same way. It works only for your try.</span>
+</div>
+</aside>
+<div class="grow" style="flex:999 1 480px">
+<section class="card" id="startCard" aria-labelledby="start-h">
+<h2 id="start-h">Step 3. Press Start to play the scene</h2>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:16px 24px">
+<button id="startBtn" class="primary big" type="button" disabled><span>Start</span></button>
+<div class="status" aria-live="polite">
+<b><span id="dot" class="dot"></span><span id="statusText">Ready</span></b>
+<span id="statusDetail" class="muted">Choose a scene first.</span>
+</div>
+</div>
+<div id="hearingBox" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap" hidden>
+<b>Sound</b>
+<div class="meter" id="meter" role="img" aria-label="Sound level"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+<span id="soundHint" class="muted" style="font-size:15px"></span>
+</div>
+<p style="margin:0;font-size:16px">Chrome will ask to share this tab: click <b>Share</b>. That’s how the computer “hears” the video, the way a laptop hears the actors in a theatre. The video then starts by itself.</p>
+</section>
+<section class="card" style="padding:0;overflow:hidden;gap:0" aria-labelledby="sceneTitle">
+<h2 id="sceneTitle" style="padding:18px 24px 4px">No scene chosen yet</h2>
+<p id="sceneFacts" class="muted" style="margin:0;padding:0 24px 14px">Choose a scene in step 1. Its video appears here.</p>
+<div id="videoBox"><div class="video" style="display:flex;align-items:center;justify-content:center;color:#C9CFD8;font-size:18px">The video appears here</div></div>
+<p class="muted" style="margin:0;padding:12px 24px 16px;font-size:15px">The video’s sound goes to Mistral AI, a company in France, which turns it into words. Nothing is recorded or saved. <a href="/privacy" target="_blank">Privacy</a></p>
+</section>
+</div>
+</div>
+
+<section class="card" aria-labelledby="more-h">
+<h2 id="more-h">Using it in your theatre</h2>
+<p style="margin:0;max-width:780px">In a theatre, the stage manager’s laptop gets the actors’ voices from a stage microphone or the sound desk. Guests scan a QR code with their phone. The captions follow the play by themselves: there is no captions person to pay. <a href="/help" target="_blank">Read how a show runs</a>.</p>
+</section>
+</main>
+
+<footer style="max-width:1280px;margin:0 auto;padding:0 32px 40px;font-size:16px;color:var(--muted);display:flex;flex-direction:column;gap:6px">
+<p style="margin:0">Stage captions was created by <a href="https://www.odysseytheatre.ca" target="_blank" rel="noopener">Odyssey&#32;Theatre</a> and is free, open-source software.</p>
+<p style="margin:0">Code and instructions: <a href="https://github.com/Staffordshire-Projects/stage-captions" target="_blank" rel="noopener">github.com/Staffordshire-Projects/stage-captions</a></p>
+<p style="margin:0"><a href="/ai">How this app uses AI</a> · <a href="/privacy">Privacy</a></p>
+</footer>
+
+<dialog id="shareNote" aria-labelledby="share-h">
+<h2 id="share-h" style="margin-top:0">Next, your browser asks to share this tab</h2>
+<ol style="font-size:17px;line-height:1.5;padding-left:22px">
+<li>It shows a picture of this page. <b>That’s normal.</b> Only the sound is used. Nothing is recorded or saved.</li>
+<li>If you see <b>Also share tab audio</b>, make sure it is turned on.</li>
+<li>Click <b>Share</b>.</li>
+</ol>
+<div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:flex-end">
+<button id="shareCancel" type="button">Cancel</button>
+<button id="shareGo" class="primary" type="button">Continue</button>
+</div>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+<script src="/static/demo.js"></script>
+</body>
+</html>

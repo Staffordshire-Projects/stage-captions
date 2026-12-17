@@ -1,4 +1,6 @@
 // Productions and caption upload.
+// Words in the page's language (French pages have lang="fr"; 15 December: bilingual site).
+const T = (en, fr) => (document.documentElement.lang === 'fr' ? fr : en);
 const $ = (id) => document.getElementById(id);
 let productions = [], selected = null, pendingToken = null;
 
@@ -33,18 +35,18 @@ async function load(selectId) {
   productions = ov.productions;
   $('navSettings').hidden = ov.role !== 'admin';
   const list = $('list'); list.innerHTML = '';
-  if (!productions.length) list.appendChild(el('p', 'No productions yet.', 'muted'));
+  if (!productions.length) list.appendChild(el('p', T('No productions yet.', 'Aucune production pour l’instant.'), 'muted'));
   for (const p of productions) {
     const a = el('a'); a.href = '#' + p.id;
     a.setAttribute('aria-current', String(p.id === (selectId || (selected && selected.id))));
     a.appendChild(el('b', staffName(p)));
-    a.appendChild(el('span', `Spoken in ${p.spoken === 'fr' ? 'French' : 'English'} · ${p.count} lines`, 'muted'));
+    a.appendChild(el('span', T(`Spoken in ${p.spoken === 'fr' ? 'French' : 'English'} · ${p.count} lines`, `Langue de jeu : ${p.spoken === 'fr' ? 'français' : 'anglais'} · ${p.count} répliques`), 'muted'));
     const chips = el('span', null, 'chips');
     const codes = p.languages.map((l) => l.code);
     for (const [code, name] of [['fr', 'Français'], ['en', 'English']]) {
-      chips.appendChild(el('span', codes.includes(code) ? name + ' ✓' : name + ' missing', 'chip ' + (codes.includes(code) ? 'good' : 'bad')));
+      chips.appendChild(el('span', codes.includes(code) ? name + ' ✓' : name + T(' missing', ' : manque'), 'chip ' + (codes.includes(code) ? 'good' : 'bad')));
     }
-    if (!p.title_fr) chips.appendChild(el('span', 'French name missing', 'chip bad'));
+    if (!p.title_fr) chips.appendChild(el('span', T('French name missing', 'Nom français manquant'), 'chip bad'));
     for (const l of p.languages.filter((l) => !['fr', 'en'].includes(l.code))) { const c = el('span', null, 'chip good'); const b = el('bdi', l.name); b.lang = l.code; c.appendChild(b); c.appendChild(document.createTextNode(' ✓')); chips.appendChild(c); }
     a.appendChild(chips);
     a.addEventListener('click', (e) => { e.preventDefault(); open(p.id); });
@@ -62,8 +64,9 @@ async function open(id) {
   $('edit-h').textContent = staffName(selected);
   $('title').value = selected.title; $('titleFr').value = selected.title_fr || ''; $('author').value = selected.author || ''; $('authorFr').value = selected.author_fr || ''; $('youtube').value = selected.youtube || ''; $('spoken').value = selected.spoken;
   $('current').textContent = selected.lines.length
-    ? `Saved now: ${selected.lines.length} lines in ${selected.languages.map((l) => l.name).join(', ')}.`
-    : 'No captions saved yet.';
+    ? T(`Saved now: ${selected.lines.length} lines in ${selected.languages.map((l) => l.name).join(', ')}.`,
+      `Enregistré : ${selected.lines.length} répliques en ${selected.languages.map((l) => l.name).join(', ')}.`)
+    : T('No captions saved yet.', 'Aucun sous-titre enregistré pour l’instant.');
   $('checkCard').hidden = true; pendingToken = null; $('file').value = '';
   drawNames();
 }
@@ -113,24 +116,24 @@ function drawNames() {
 }
 
 $('addBtn').addEventListener('click', async () => {
-  const title = prompt('Name of the production in English');
+  const title = prompt(T('Name of the production in English', 'Nom de la production en anglais'));
   if (!title) return;
-  const titleFr = prompt('Name of the production in French (type it again if it is the same)') || '';
-  const author = prompt('Author or speaker in English, for example Molière (you can leave this empty)') || '';
-  const authorFr = prompt('Author or speaker in French (leave this empty if it is the same)') || '';
+  const titleFr = prompt(T('Name of the production in French (type it again if it is the same)', 'Nom de la production en français (tapez-le de nouveau s’il est le même)')) || '';
+  const author = prompt(T('Author or speaker in English, for example Molière (you can leave this empty)', 'Auteur ou autrice en anglais, par exemple Molière (vous pouvez laisser vide)')) || '';
+  const authorFr = prompt(T('Author or speaker in French (leave this empty if it is the same)', 'Auteur ou autrice en français (laissez vide si c’est le même nom)')) || '';
   const p = await api('/api/productions', { title, title_fr: titleFr, author, author_fr: authorFr, spoken: 'fr' });
   await load(p.id);
-  toast('Production added. Add the YouTube link and the caption table.');
+  toast(T('Production added. Add the YouTube link and the caption table.', 'Production ajoutée. Ajoutez le lien YouTube et le tableau de sous-titres.'));
 });
 $('saveDetails').addEventListener('click', async () => {
   try {
     await api('/api/productions/' + selected.id, { title: $('title').value, title_fr: $('titleFr').value, author: $('author').value, author_fr: $('authorFr').value, youtube: $('youtube').value, spoken: $('spoken').value });
-    toast('Saved.'); await load(selected.id);
+    toast(T('Saved.', 'Enregistré.')); await load(selected.id);
   } catch (e) { toast(e.message); }
 });
 $('deleteBtn').addEventListener('click', async () => {
-  if (!confirm(`Delete "${staffName(selected)}" and its captions? This cannot be undone.`)) return;
-  try { await api(`/api/productions/${selected.id}/delete`, {}); selected = null; location.hash = ''; await load(); toast('Deleted.'); }
+  if (!confirm(T(`Delete "${staffName(selected)}" and its captions? This cannot be undone.`, `Supprimer « ${staffName(selected)} » et ses sous-titres? C’est irréversible.`))) return;
+  try { await api(`/api/productions/${selected.id}/delete`, {}); selected = null; location.hash = ''; await load(); toast(T('Deleted.', 'Supprimé.')); }
   catch (e) { toast(e.message); }
 });
 
@@ -143,29 +146,29 @@ async function check(file) {
   $('checkCard').hidden = false;
   const v = $('verdict'); v.innerHTML = '';
   v.className = 'alert ' + (res.ok ? 'good' : 'bad');
-  v.appendChild(el('b', res.ok ? `Ready to save: ${res.count} lines` : 'Not saved: please fix the table'));
-  if (res.ok) v.appendChild(el('span', 'Check the character names and the first lines below, then press Save captions. The phones will use the new captions next time they start.'));
+  v.appendChild(el('b', res.ok ? T(`Ready to save: ${res.count} lines`, `Prêt à enregistrer : ${res.count} répliques`) : T('Not saved: please fix the table', 'Non enregistré : veuillez corriger le tableau')));
+  if (res.ok) v.appendChild(el('span', T('Check the character names and the first lines below, then press Save captions. The phones will use the new captions next time they start.', 'Vérifiez les noms des personnages et les premières répliques ci-dessous, puis appuyez sur Enregistrer les sous-titres. Les téléphones utiliseront les nouveaux sous-titres au prochain démarrage.')));
   for (const p of res.problems) v.appendChild(el('span', p));
   const notes = $('checkNotes'); notes.innerHTML = ''; notes.hidden = !(res.notes && res.notes.length);
-  if (!notes.hidden) { notes.appendChild(el('b', 'Please check the character names')); for (const n of res.notes) notes.appendChild(el('span', n)); notes.appendChild(el('span', 'You can still save. To fix a name, correct the table and upload it again.')); }
+  if (!notes.hidden) { notes.appendChild(el('b', T('Please check the character names', 'Veuillez vérifier les noms des personnages'))); for (const n of res.notes) notes.appendChild(el('span', n)); notes.appendChild(el('span', T('You can still save. To fix a name, correct the table and upload it again.', 'Vous pouvez quand même enregistrer. Pour corriger un nom, corrigez le tableau et téléversez-le de nouveau.'))); }
   $('checkNamesWrap').hidden = !(res.characters && res.characters.length);
   if (res.characters && res.characters.length) drawCharacters($('checkNames'), res.characters, res.languages);
-  if (!res.ok) v.appendChild(el('span', 'The captions saved now are unchanged.'));
+  if (!res.ok) v.appendChild(el('span', T('The captions saved now are unchanged.', 'Les sous-titres déjà enregistrés ne changent pas.')));
   const chips = $('checkChips'); chips.innerHTML = '';
-  chips.appendChild(el('span', `${res.count} lines found`, 'chip good'));
+  chips.appendChild(el('span', T(`${res.count} lines found`, `${res.count} répliques trouvées`), 'chip good'));
   const missing = res.missing || {};
-  for (const l of res.languages) chips.appendChild(el('span', missing[l.code] ? `${l.name}: ${missing[l.code].length} missing` : `${l.name} ✓`, 'chip ' + (missing[l.code] ? 'bad' : 'good')));
-  for (const code of ['fr', 'en']) if (!res.languages.find((l) => l.code === code)) chips.appendChild(el('span', (code === 'fr' ? 'Français' : 'English') + ': no column', 'chip bad'));
-  if (res.ignored && res.ignored.length) chips.appendChild(el('span', 'Not used: ' + res.ignored.join(', '), 'chip'));
+  for (const l of res.languages) chips.appendChild(el('span', missing[l.code] ? T(`${l.name}: ${missing[l.code].length} missing`, `${l.name} : ${missing[l.code].length} lignes manquantes`) : `${l.name} ✓`, 'chip ' + (missing[l.code] ? 'bad' : 'good')));
+  for (const code of ['fr', 'en']) if (!res.languages.find((l) => l.code === code)) chips.appendChild(el('span', (code === 'fr' ? 'Français' : 'English') + T(': no column', ' : aucune colonne'), 'chip bad'));
+  if (res.ignored && res.ignored.length) chips.appendChild(el('span', T('Not used: ', 'Non utilisé : ') + res.ignored.join(', '), 'chip'));
   const t = $('preview'); t.innerHTML = '';
   const langs = [...res.languages];
   for (const code of ['fr', 'en']) if (!langs.find((l) => l.code === code)) langs.splice(code === 'fr' ? 0 : 1, 0, { code, name: code === 'fr' ? 'Français' : 'English' });
-  const head = el('tr'); ['#', 'Speaker', ...langs.map((l) => l.name)].forEach((h) => { const th = el('th', h); th.scope = 'col'; head.appendChild(th); });
+  const head = el('tr'); ['#', T('Speaker', 'Personnage'), ...langs.map((l) => l.name)].forEach((h) => { const th = el('th', h); th.scope = 'col'; head.appendChild(th); });
   const thead = el('thead'); thead.appendChild(head); t.appendChild(thead);
   const body = el('tbody');
   for (const line of res.lines) {
     const tr = el('tr'); tr.appendChild(el('td', String(line.n), 'muted')); tr.appendChild(el('td', line.speaker));
-    for (const l of langs) { const text = line.text[l.code]; tr.appendChild(el('td', text || 'Missing', text ? '' : 'missing')); }
+    for (const l of langs) { const text = line.text[l.code]; tr.appendChild(el('td', text || T('Missing', 'Manquant'), text ? '' : 'missing')); }
     body.appendChild(tr);
   }
   t.appendChild(body);
@@ -182,8 +185,12 @@ $('againBtn').addEventListener('click', () => $('file').click());
 $('saveCaptions').addEventListener('click', async () => {
   try {
     const r = await api(`/api/productions/${selected.id}/save`, { token: pendingToken });
-    toast(`Saved ${r.count} lines.`); await load(selected.id);
+    toast(T(`Saved ${r.count} lines.`, `${r.count} répliques enregistrées.`)); await load(selected.id);
   } catch (e) { toast(e.message); }
 });
 
+// Français / English comes back to the same production.
+document.querySelectorAll('a[href^="/lang/"]').forEach((a) => a.addEventListener('click', () => {
+  a.href = a.href.split('?')[0] + '?next=' + encodeURIComponent(location.pathname + location.search + location.hash);
+}));
 load().catch((e) => toast(e.message));

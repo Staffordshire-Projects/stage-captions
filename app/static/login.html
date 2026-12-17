@@ -8,24 +8,27 @@
 <link rel="stylesheet" href="/static/app.css">
 </head>
 <body>
-<header class="top"><div class="brand"><b>Odyssey Theatre</b><span>Phone captions</span></div></header>
+<header class="top"><div class="brand"><b>Odyssey Theatre</b><span>Phone captions</span></div>
+<nav aria-label="Language"><a href="/lang/fr?next=__HERE__" lang="fr" hreflang="fr">Français</a></nav></header>
 <main style="max-width:480px">
 <form class="card" method="post" action="/login">
-<h1 style="font-size:24px">Odyssey Theatre<br><span style="font-weight:500">Sign in to set up captions</span></h1>
-<p id="wrong" class="alert bad" hidden>That role or password didn't work. Please try again.</p>
+<h1 style="font-size:24px">Odyssey Theatre<br><span style="font-weight:500">Captions sign-in</span></h1>
+<p class="muted" id="where" style="margin:0"></p>
+<p id="wrong" class="alert bad" hidden>That role or password didn't work. Check that you chose the right role, then try again.</p>
 <p id="needRole" class="alert" hidden></p>
 <p id="locked" class="alert bad" hidden>Too many wrong passwords from this connection. Please wait 15 minutes, then try again.</p>
 <label class="field">Role
 <select name="username" id="username" required autofocus>
-<option value="operator">Operator (runs captions)</option>
-<option value="manager">Manager (plays and tables)</option>
-<option value="admin">Admin (Odyssey only)</option>
+<option value="operator">Captions operator: runs the captions during a show</option>
+<option value="manager">Captions manager: adds plays and caption tables</option>
+<option value="admin">Administrator: installed and looks after this captions app</option>
 </select></label>
 <label class="field">Password<input type="password" name="password" autocomplete="current-password" required></label>
 <input type="hidden" name="next" id="next">
 <button class="primary" type="submit">Sign in</button>
 <p class="muted" style="margin:0">Guests don't need to sign in. They scan the QR code.</p>
 <p style="margin:0"><a href="/help">Help: how to use phone captions</a></p>
+<p style="margin:0"><a href="/privacy">Privacy</a></p>
 </form>
 </main>
 <script src="/static/login.js"></script>

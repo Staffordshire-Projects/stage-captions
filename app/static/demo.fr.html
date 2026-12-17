@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Essayer les sous-titres de scène – Odyssey Theatre</title>
+<link rel="stylesheet" href="/static/app.css">
+<style>
+.intro h1{font-size:30px;line-height:1.15}
+.intro p{margin:0;font-size:18px;max-width:780px}
+.steps{margin:0;padding-left:24px;font-size:18px;line-height:1.6;max-width:780px}
+.scenes{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.scene{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;font-weight:400;padding:16px 18px;border:2px solid var(--line);color:var(--ink);background:#fff;min-height:0}
+.scene:hover{border-color:var(--primary)}
+.scene[aria-pressed=true]{border-color:var(--primary);background:#E6EEF3}
+.scene .fr{font-weight:700;font-size:17px}
+.scene .en{font-size:16px}
+.scene .small{font-size:14px;color:var(--muted)}
+.video{width:100%;aspect-ratio:16/9;border:0;display:block;background:#000}
+.phoneframe{align-self:center;width:300px;max-width:100%;height:620px;border:12px solid var(--ink);border-radius:40px;overflow:hidden;background:#000}
+.phoneframe iframe{width:100%;height:100%;border:0;display:block}
+[hidden]{display:none!important}
+.nextstep{background:#FFF4DC;border:2px solid #FFB547;font-size:19px}
+.glow{box-shadow:0 0 0 4px #FFB547}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:#8A94A3;margin-right:8px}
+.dot.live{background:var(--ok)}.dot.warn{background:#C77700}
+.meter{display:flex;gap:4px}.meter span{width:14px;height:18px;border-radius:3px;background:#D5DBE2}.meter span.on{background:var(--ok)}
+.alert{border-radius:12px;padding:14px 18px;margin:0;font-size:17px}
+.note{background:#FFF4DC;border:2px solid #FFB547}
+details summary{cursor:pointer;font-weight:700;padding:10px 0}
+dialog{max-width:560px;border:none;border-radius:14px;padding:24px}
+dialog::backdrop{background:rgba(20,24,31,.6)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:14px 20px;border-radius:12px;display:none;max-width:90vw;z-index:20}
+</style>
+</head>
+<body>
+<header class="top">
+<div class="brand"><b>Odyssey Theatre</b><span>Sous-titres de scène · démo</span></div>
+<nav aria-label="Menu principal">
+<a href="/help" target="_blank">Aide</a>
+<a href="/setup">Connexion du personnel</a>
+<a href="/lang/en?next=__HERE__" lang="en" hreflang="en">English</a>
+</nav>
+</header>
+<main>
+<section class="card intro" aria-labelledby="intro-h">
+<h1 id="intro-h">Des sous-titres sur téléphone, pour le théâtre en direct</h1>
+<p id="cantShare" class="alert note" hidden></p>
+<p><b>Ce que c’est :</b> un outil gratuit et libre (code source ouvert), créé par <a href="https://www.odysseytheatre.ca" target="_blank" rel="noopener">Odyssey&#32;Theatre</a>, qui affiche les mots d’une pièce sur le téléphone des gens dans la salle, réplique par réplique, pendant que les comédiens parlent. Il aide les personnes malentendantes et celles qui ne parlent pas la langue de la pièce.</p>
+<p><b>Pour le public :</b> on scanne un code QR au théâtre, on choisit le français ou l’anglais, et on lit. Aucune application à installer, aucun compte.</p>
+<p><b>Comment ça marche :</b> le théâtre charge le texte avant le spectacle. Pendant le spectacle, un ordinateur portable écoute les comédiens et fait avancer les sous-titres à la bonne réplique tout seul. Les mots sur les téléphones viennent toujours du texte, jamais d’une supposition de la machine. Personne n’a besoin d’appuyer sur un bouton à chaque réplique. Les sous-titres automatiques peuvent arriver un peu en retard ou sauter une courte réplique.</p>
+<p><b>Essayez-le sur cette page :</b> une vidéo d’une scène remplace les comédiens. Suivez les trois étapes ci-dessous. La boîte jaune indique toujours quoi faire ensuite.</p>
+<p class="muted" style="font-size:16px">Il vous faut un ordinateur avec Google Chrome ou Microsoft Edge. Un téléphone est facultatif. Chaque essai dure au plus <span id="runMax">15</span> minutes.</p>
+<p id="noSpeech" class="alert note" hidden>La démo ne peut pas écouter pour le moment. Veuillez réessayer plus tard.</p>
+</section>
+
+<section class="card" aria-labelledby="scenes-h">
+<h2 id="scenes-h">Étape 1. Choisissez une scène</h2>
+<div id="scenes" class="scenes"><p class="muted">Chargement des scènes…</p></div>
+</section>
+
+<p id="next" class="alert nextstep" aria-live="polite"><b>Quoi faire maintenant :</b> <span id="nextText">Choisissez une scène à l’étape 1.</span></p>
+
+<div id="tryArea" class="row" style="align-items:stretch">
+<aside class="card" id="phoneCard" aria-labelledby="phone-h" style="flex:0 1 340px;align-items:stretch">
+<h2 id="phone-h">Étape 2. Préparez le téléphone</h2>
+<p style="margin:0">Voici le téléphone d’une personne du public. Touchez une langue, puis une taille de texte, puis <b>Afficher les sous-titres</b>, comme le ferait le public au théâtre. Vous pouvez aussi utiliser votre propre téléphone : scannez le code ci-dessous.</p>
+<div class="phoneframe"><iframe id="phone" title="Le téléphone d’une personne du public"></iframe><div id="phoneEmpty" style="color:#C9CFD8;padding:40px 24px;font-size:18px;text-align:center">Choisissez une scène à l’étape 1.</div></div>
+<div id="ownPhone" hidden style="border-top:1px solid var(--line);padding-top:14px;display:flex;flex-direction:column;gap:10px;align-items:center">
+<h3 style="font-size:17px;align-self:flex-start">Ou essayez-le sur votre propre téléphone</h3>
+<img id="qr" alt="Code QR pour votre téléphone" style="width:200px;max-width:100%">
+<span class="muted" style="font-size:15px;text-align:center">Scannez le code avec l’appareil photo de votre téléphone, puis préparez-le de la même façon. Il fonctionne seulement pour votre essai.</span>
+</div>
+</aside>
+<div class="grow" style="flex:999 1 480px">
+<section class="card" id="startCard" aria-labelledby="start-h">
+<h2 id="start-h">Étape 3. Appuyez sur Démarrer pour jouer la scène</h2>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:16px 24px">
+<button id="startBtn" class="primary big" type="button" disabled><span>Démarrer</span></button>
+<div class="status" aria-live="polite">
+<b><span id="dot" class="dot"></span><span id="statusText">Prêt</span></b>
+<span id="statusDetail" class="muted">Choisissez d’abord une scène.</span>
+</div>
+</div>
+<div id="hearingBox" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap" hidden>
+<b>Son</b>
+<div class="meter" id="meter" role="img" aria-label="Niveau du son"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+<span id="soundHint" class="muted" style="font-size:15px"></span>
+</div>
+<p style="margin:0;font-size:16px">Chrome demandera de partager cet onglet : cliquez sur <b>Partager</b>. C’est ainsi que l’ordinateur « entend » la vidéo, comme un ordinateur portable entend les comédiens au théâtre. La vidéo démarre ensuite toute seule.</p>
+</section>
+<section class="card" style="padding:0;overflow:hidden;gap:0" aria-labelledby="sceneTitle">
+<h2 id="sceneTitle" style="padding:18px 24px 4px">Aucune scène choisie</h2>
+<p id="sceneFacts" class="muted" style="margin:0;padding:0 24px 14px">Choisissez une scène à l’étape 1. Sa vidéo apparaît ici.</p>
+<div id="videoBox"><div class="video" style="display:flex;align-items:center;justify-content:center;color:#C9CFD8;font-size:18px">La vidéo apparaît ici</div></div>
+<p class="muted" style="margin:0;padding:12px 24px 16px;font-size:15px">Le son de la vidéo est envoyé à Mistral AI, une entreprise française, qui le transforme en mots. Rien n’est enregistré ni conservé. <a href="/privacy" target="_blank">Confidentialité</a></p>
+</section>
+</div>
+</div>
+
+<section class="card" aria-labelledby="more-h">
+<h2 id="more-h">L’utiliser dans votre théâtre</h2>
+<p style="margin:0;max-width:780px">Au théâtre, l’ordinateur portable de la régie reçoit la voix des comédiens d’un micro de scène ou de la console de son. Le public scanne un code QR avec son téléphone. Les sous-titres suivent la pièce tout seuls : pas besoin de payer une personne pour les envoyer. <a href="/help" target="_blank">Lire comment se déroule un spectacle</a>.</p>
+</section>
+</main>
+
+<footer style="max-width:1280px;margin:0 auto;padding:0 32px 40px;font-size:16px;color:var(--muted);display:flex;flex-direction:column;gap:6px">
+<p style="margin:0">Les sous-titres de scène (Stage captions) ont été créés par <a href="https://www.odysseytheatre.ca" target="_blank" rel="noopener">Odyssey&#32;Theatre</a>; c’est un logiciel gratuit et libre.</p>
+<p style="margin:0">Code et instructions : <a href="https://github.com/Staffordshire-Projects/stage-captions" target="_blank" rel="noopener">github.com/Staffordshire-Projects/stage-captions</a></p>
+<p style="margin:0"><a href="/ai">L’IA dans cette application</a> · <a href="/privacy">Confidentialité</a></p>
+</footer>
+
+<dialog id="shareNote" aria-labelledby="share-h">
+<h2 id="share-h" style="margin-top:0">Votre navigateur va maintenant demander de partager cet onglet</h2>
+<ol style="font-size:17px;line-height:1.5;padding-left:22px">
+<li>Il montre une image de cette page. <b>C’est normal.</b> Seul le son est utilisé. Rien n’est enregistré ni conservé.</li>
+<li>Si vous voyez <b>Partager aussi l’audio de l’onglet</b>, assurez-vous que c’est activé.</li>
+<li>Cliquez sur <b>Partager</b>.</li>
+</ol>
+<div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:flex-end">
+<button id="shareCancel" type="button">Annuler</button>
+<button id="shareGo" class="primary" type="button">Continuer</button>
+</div>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+<script src="/static/demo.js"></script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Connexion – Sous-titres sur téléphone – Odyssey Theatre</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header class="top"><div class="brand"><b>Odyssey Theatre</b><span>Sous-titres sur téléphone</span></div>
+<nav aria-label="Langue"><a href="/lang/en?next=__HERE__" lang="en" hreflang="en">English</a></nav></header>
+<main style="max-width:480px">
+<form class="card" method="post" action="/login">
+<h1 style="font-size:24px">Odyssey Theatre<br><span style="font-weight:500">Connexion aux sous-titres</span></h1>
+<p class="muted" id="where" style="margin:0"></p>
+<p id="wrong" class="alert bad" hidden>Ce rôle ou ce mot de passe n’a pas fonctionné. Vérifiez que vous avez choisi le bon rôle, puis réessayez.</p>
+<p id="needRole" class="alert" hidden></p>
+<p id="locked" class="alert bad" hidden>Trop de mauvais mots de passe depuis cette connexion. Veuillez attendre 15 minutes, puis réessayer.</p>
+<label class="field">Rôle
+<select name="username" id="username" required autofocus>
+<option value="operator">Régie des sous-titres : fait fonctionner les sous-titres pendant le spectacle</option>
+<option value="manager">Gestion des sous-titres : ajoute les pièces et les tableaux de sous-titres</option>
+<option value="admin">Administration : installe l’application de sous-titres et s’en occupe</option>
+</select></label>
+<label class="field">Mot de passe<input type="password" name="password" autocomplete="current-password" required></label>
+<input type="hidden" name="next" id="next">
+<button class="primary" type="submit">Se connecter</button>
+<p class="muted" style="margin:0">Le public n’a pas besoin de se connecter. Il scanne le code QR.</p>
+<p style="margin:0"><a href="/help">Aide : comment utiliser les sous-titres sur téléphone</a></p>
+<p style="margin:0"><a href="/privacy">Confidentialité</a></p>
+</form>
+</main>
+<script src="/static/login.js"></script>
+</body>
+</html>

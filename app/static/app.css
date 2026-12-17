@@ -18,6 +18,7 @@ h2{font-size:20px}
 .brand span{color:#C9CFD8}
 .top nav{display:flex;flex-wrap:wrap;gap:8px}
 .top nav a{color:#fff;text-decoration:none;padding:10px 16px;border-radius:8px;border:1px solid #4A5361}
+.top nav a:hover{color:#fff;border-color:var(--gold)}
 .top nav a[aria-current=page]{background:var(--gold);color:var(--ink);font-weight:700;border-color:var(--gold)}
 main{max-width:1280px;margin:0 auto;padding:28px 32px 48px;display:flex;flex-direction:column;gap:24px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 24px;display:flex;flex-direction:column;gap:16px}

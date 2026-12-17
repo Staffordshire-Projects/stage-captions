@@ -50,7 +50,7 @@ plain, in everyday words, and write any messages to staff the same way.
   by default) gets the nearby uploaded lines and their uploaded translations and follows them,
   keeping what the speaker changed ("it should be based on the script but make room for
   variations"; may be a play, sermon or speech). Sending these lines to OpenRouter was approved
-  on 18 November.
+  by 18 November.
   Speed (18 November: "maximum accuracy for improved variations"; cost matters less):
   a clear match (`clear_match` in `app/guesses.py`) shows the whole uploaded line at once,
   without the model; otherwise up to 3 model requests run at once and the
@@ -75,6 +75,42 @@ plain, in everyday words, and write any messages to staff the same way.
   copy whose key is missing must not invent captions). `ScriptReplay` in `app/speech.py` plays back
   the play's own lines at a speaking pace; an empty data folder gets the made-up practice scene
   (`app/samples/red-umbrella.csv`); the setup page shows a Practice mode banner and needs no sound.
+
+- Public demo (15 December 2026: "i want a visitor to play with all the videos and try them
+  out"; "yes use live AI with limits"; "Do not use recorded runs! i already said to use live ai"): only
+  with DEMO=1. The front page is then `demo.html`: a visitor chooses a scene (a play with captions and
+  a video), presses Start, shares the tab's sound, and the app listens live; the phone screen is shown
+  beside the video (`/d/<room>` in a frame, framing allowed for /d/ only) and on the visitor's own
+  phone by QR. No sign-in. Each try is a private room (`app["rooms"]`): not in /plays, so it never
+  moves another visitor's or a staff-run play's phones. Limits in `app/main.py` (DEMO_*): 15 minutes
+  a try, stops after 90 s with no words, 2 tries at once, 180 minutes of listening a day (memory,
+  resets on restart), 30 new tries an hour per connection. The try ends 4 s after the video ends.
+  Staff screens are unchanged; guests of a staff-run play use /guest. cc.odysseytheatre.ca is the demo
+  copy ("let's keep with cc.odysseytheatre.ca for now"); pilot theatres get their own copy on
+  the same server ("We will host the montreal pilot on the same server").
+
+- The whole site is in French and English (15 December 2026: "make the entire site completely
+  bilingual including back end"). Staff pages, Help and the demo page each have a French twin
+  (`name.fr.html`, same ids and links; `tests/test_i18n.py` checks); scripts choose words with
+  `T('English', 'Français')`; server messages are written in English and put into French on the way
+  out (`app/i18n.py`: add the French for every new message). The language: the Français / English
+  link at the top of each page (cookie `odc_lang`, one year), else the browser's language. Not while
+  captions run on that page (the reload would cut the sound). French role names: Régie des
+  sous-titres, Gestion des sous-titres, Administration. The setup page's menu item is "Run captions" / "Lancer les
+  sous-titres" (it was "Run a demo", wrong for a real show); Backup Next is "Avance manuelle de secours".
+  French uses inclusive wording ("personne du public", "auteur ou autrice") and Quebec punctuation
+  (no space before ? ! ;).
+- Every change in one language gets the same change in the other, in the same commit, whichever
+  language it starts in (15 December: "Be sure that future edits in english version always cause
+  french updates"; 17 December: "changes could come in french or english"). Translating is also a
+  clarity check (17 December: check "both languages for clarity and using a translation to
+  double-check and improve the wording of the original"): after writing the other language, compare the
+  two. Where the translation shows the original is unclear, ambiguous or wordier than it needs to be,
+  improve the original too, so both versions are clear, plain and say the same thing. Mention the
+  changes to the original when reporting the work. Pages: edit name.html and name.fr.html together, then
+  run `python tools/french_sync.py`; the tests fail until you do, after a change to either page. Scripts: always `T('English', 'Français')`,
+  never English alone. Server messages: add the French to `app/i18n.py`; Help and README.fr.md likewise. Guest phones, the sign and the privacy page
+  stay bilingual on one screen. Server logs and the hidden /api pages stay in English.
 
 - No tutorial video (10 December: "Theatre professionals are suspicious of AI and
   resentful of AI-produced voices"). Instructions are written Help, and later a guide inside the
@@ -134,12 +170,17 @@ plain, in everyday words, and write any messages to staff the same way.
 - Phones are read-only and need no sign-in. Everything else needs a sign-in with a user name and
   that role's password (10 December: "we can't use one password for all"; "option a"):
   operator (run captions, choose the play, print the sign, backup Next, sound link), manager (also
-  plays, caption uploads, template, the operator password), admin (Odyssey only: also Advanced
+  plays, caption uploads, template, the operator password), admin (also Advanced
   settings, /api/timing, /api/heard, /api/compare, every password). Admin is the server's
   SETUP_PASSWORD; manager and operator passwords are set on /setup/passwords and kept only as
   salted scrypt hashes in passwords.json in the data folder. Changing a password ends that role's
   earlier sign-ins. One operator and one manager password per copy of the app (one copy per
-  theatre), covering all its productions. See `needs`, `manager_only`, `admin_only` in
+  theatre), covering all its productions. Each theatre runs its own copy (10 December:
+  "Odyssey will NOT run the captions web site unless hired to do so"). Screens say "Captions
+  operator", "Captions manager" and "Administrator" (installed and looks after this captions app;
+  "It should be administrator for the app and website, but make it clearer"), never
+  "Odyssey only". A copy with no theatre name says "Theatre name not set" on staff screens and
+  no name on guest screens and the sign; it never falls back to Odyssey. See `needs`, `manager_only`, `admin_only` in
   `app/main.py`. Nothing is trusted because of where it comes from.
 - No sound is saved. Scripts live only in the server's data folder, never in Git.
   Test files are made up (`tests/fixtures/`).

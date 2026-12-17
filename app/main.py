@@ -22,6 +22,7 @@ import segno
 from aiohttp import WSCloseCode, WSMsgType, web
 
 from .compare import MODELS, compare
+from . import i18n
 from .captions import check_table, language_name, read_rows
 from .show import Show
 from .speech import ElevenLabsRealtime, MistralRealtime, OpenRouterWindows, ScriptReplay
@@ -36,10 +37,11 @@ log = logging.getLogger("app")
 
 # ---------- sign-in ----------
 # Three roles, each with its own password (decided 10 December: "we can't use one password
-# for all"). operator: runs captions and prints the sign. manager: the theatre's own person,
-# adds plays, uploads caption tables, sets the operator password. admin: Odyssey only, the
-# server's SETUP_PASSWORD; settings, keys and all passwords. A higher role can do everything
-# a lower one can.
+# for all"). operator: runs captions and prints the sign. manager: adds plays, uploads caption
+# tables, sets the operator password. admin ("Administrator" on screens): whoever installed this
+# theatre's copy, the server's SETUP_PASSWORD; settings, keys and all passwords. Each theatre runs
+# its own copy; Odyssey runs one for another theatre only if hired to (10 December).
+# A higher role can do everything a lower one can.
 ROLES = ("operator", "manager", "admin")
 RANK = {r: i for i, r in enumerate(ROLES)}
 
@@ -174,21 +176,48 @@ async def staff_redirect(request):
     raise web.HTTPFound("/setup")
 
 
-THEATRE_DEFAULT = "Odyssey Theatre"
+THEATRE_DEFAULT = "Odyssey Theatre"  # the placeholder in the page files
+GUEST_PAGES = ("phone.html", "sign.html", "privacy.html", "demo.html", "ai.html")
 
 
 def theatre_name(app):
     """Shown on every screen and the sign. Each copy of the app is one theatre (10 December:
-    "where does it show the theatre?"). Admin setting, else THEATRE_NAME, else Odyssey."""
-    return (app["store"].settings().get("theatre_name") or os.environ.get("THEATRE_NAME") or THEATRE_DEFAULT).strip()
+    "where does it show the theatre?"). Admin setting, else THEATRE_NAME, else empty: a new copy
+    must not call itself Odyssey (10 December: Odyssey does not run other theatres' copies)."""
+    return (app["store"].settings().get("theatre_name") or os.environ.get("THEATRE_NAME") or "").strip()
 
 
 def html_page(request, name):
-    """A page from app/static with this copy's theatre name in place of Odyssey's."""
-    text = (STATIC / name).read_text(encoding="utf-8")
+    """A page from app/static with this copy's theatre name in place of Odyssey's, in the person's
+    language: a page with a French twin (name.fr.html) is shown in French to those who chose French
+    (15 December: "make the entire site completely bilingual including back end")."""
+    lang = i18n.lang_of(request)
+    twin = STATIC / name.replace(".html", ".fr.html")
+    french = lang == "fr" and twin.exists()
+    text = (twin if french else STATIC / name).read_text(encoding="utf-8")
     theatre = html.escape(theatre_name(request.app))
+    if not theatre:
+        # Guests and the printed sign show no name; staff screens remind the administrator.
+        text = text.replace("Odyssey phone captions", "Phone captions").replace(" – " + THEATRE_DEFAULT, "")
+        theatre = "" if name in GUEST_PAGES else ("Nom du théâtre manquant" if french else "Theatre name not set")
     text = text.replace("Odyssey phone captions", theatre + " phone captions").replace(THEATRE_DEFAULT, theatre)
+    # The Français / English link at the top comes back to this same page.
+    text = text.replace("__HERE__", html.escape(quote(request.path_qs, safe="/?=&")))
     return web.Response(text=text, content_type="text/html", headers=NO_STORE)
+
+
+async def choose_language(request):
+    """/lang/fr or /lang/en: remembers the choice in this browser for a year, then goes back."""
+    code = request.match_info["code"]
+    if code not in i18n.LANGS:
+        raise web.HTTPNotFound()
+    nxt = request.query.get("next", "/")
+    if not nxt.startswith("/") or nxt.startswith("//") or "\\" in nxt:
+        nxt = "/"
+    resp = web.HTTPFound(nxt)
+    resp.set_cookie(i18n.COOKIE, code, max_age=365 * 24 * 3600, samesite="Lax", path="/",
+                    secure=request.app["secure_cookies"])
+    raise resp
 
 
 def page(name):
@@ -197,12 +226,62 @@ def page(name):
     return handler
 
 
+# Privacy notice (10 December: "draft a privacy policy and decide where on web site to put it").
+# The sound paragraph names the speech service this copy actually uses. Keep it true: change it
+# whenever what is sent, or how long a service keeps it, changes.
+_SENDS_FR = ("<li>Pour que les sous-titres suivent le spectacle, un ordinateur portable envoie le son "
+             "de la voix des comédiens à {who}, qui le transforme en texte. {keeps}</li>")
+_SENDS_EN = ("<li>So the captions can follow the performance, a laptop sends the sound of the actors’ "
+             "voices to {who}, which turns it into words. {keeps}</li>")
+_AFTER_FR = ("<li>L’application n’enregistre pas le son. Les mots entendus restent seulement dans la "
+             "mémoire du serveur, jusqu’au prochain démarrage des sous-titres, pour vérifier qu’ils ont "
+             "bien fonctionné.</li><li>Le son vient des micros de la scène. Ils visent les comédiens, "
+             "mais des bruits de la salle peuvent parfois être captés aussi.</li>")
+_AFTER_EN = ("<li>This app does not record or save the sound. The words heard are kept only in the "
+             "server’s memory until captions are next started, to check that they worked.</li>"
+             "<li>The sound comes from the stage microphones. They are aimed at the actors, but sounds "
+             "from the audience can sometimes be picked up too.</li>")
+SOUND = {
+    "mistral": ("Mistral AI, une entreprise française",
+                "Mistral AI n’utilise pas ce son pour entraîner ses systèmes et l’efface dans un délai de 30 jours.",
+                "Mistral AI, a company in France",
+                "Mistral AI does not use this sound to train its systems and deletes it within 30 days."),
+    "elevenlabs": ("ElevenLabs", "ElevenLabs le traite selon sa propre politique de confidentialité.",
+                   "ElevenLabs", "ElevenLabs handles it under its own privacy policy."),
+    "openrouter": ("un service de reconnaissance vocale, par l’entremise d’OpenRouter",
+                   "Ce service le traite selon sa propre politique de confidentialité.",
+                   "a speech service, through OpenRouter",
+                   "That service handles it under its own privacy policy."),
+}
+
+
+async def privacy_page(request):
+    resp = html_page(request, "privacy.html")
+    kind = request.app["speech_kind"]
+    if kind in SOUND:
+        who_fr, keeps_fr, who_en, keeps_en = SOUND[kind]
+        fr = _SENDS_FR.format(who=who_fr, keeps=keeps_fr) + _AFTER_FR
+        en = _SENDS_EN.format(who=who_en, keeps=keeps_en) + _AFTER_EN
+    else:   # practice mode: nothing is heard or sent
+        fr = "<li>En mode d’essai, aucun son n’est capté ni envoyé.</li>"
+        en = "<li>In practice mode, no sound is heard or sent anywhere.</li>"
+    resp.text = resp.text.replace("{{SOUND_FR}}", fr).replace("{{SOUND_EN}}", en)
+    return resp
+
+
 
 # ---------- one show per production ----------
 def show_for(request, pid=None, required=True):
     """The live show for a production (created when first needed). Each production has
     its own listening, script position, AI guesses and phone audience."""
     app = request.app
+    room = request.query.get("d")
+    if room and not pid:      # a demo visitor's own try (see "demo" below)
+        found = app["rooms"].get(room) if app["demo"] else None
+        if not found:
+            raise web.HTTPNotFound(text="This try has ended. Choose a scene again.")
+        found["last"] = time.monotonic()
+        return found["show"]
     pid = pid or request.query.get("p") or app["store"].settings().get("active")
     if not pid:
         if required:
@@ -261,17 +340,24 @@ def public_url(request):
 
 
 def phone_url(request, pid):
-    return public_url(request) + (f"/p/{pid}" if pid else "/")
+    # A demo copy's front page is the demo, so guests of a staff-run play use /guest.
+    return public_url(request) + (f"/p/{pid}" if pid else ("/guest" if request.app["demo"] else "/"))
 
 
 async def qr_svg(request):
     pid = request.query.get("p", "")
-    if pid:
+    room = request.query.get("d", "")
+    if room:
+        if not (request.app["demo"] and room in request.app["rooms"]):
+            raise web.HTTPNotFound()
+        url = public_url(request) + "/d/" + room
+    elif pid:
         try:
             request.app["store"].get(pid)
         except KeyError:
             raise web.HTTPNotFound()
-    url = phone_url(request, pid)
+    if not room:
+        url = phone_url(request, pid)
     out = io.BytesIO()
     segno.make(url, error="m").save(out, kind="svg", scale=10, dark="#14181F", light="#FFFFFF", border=2,
                                     xmldecl=False, svgns=True)
@@ -394,7 +480,7 @@ async def overview(request):
     store = request.app["store"]
     show = show_for(request, required=False)
     return web.json_response({"productions": store.productions(), "settings": store.settings(),
-                              "show": show.snapshot(private=True) if show else None,
+                              "show": _said(request, show.snapshot(private=True)) if show else None,
                               "running": [p["id"] for p in live_list(request.app) if p["live"]],
                               "public_url": public_url(request),
                               "speech_ready": request.app["speech_ready"],
@@ -573,9 +659,9 @@ async def check_upload(request):
     except KeyError:
         raise web.HTTPNotFound()
     try:
-        result = check_table(read_rows(field.filename, bytes(data)), spoken)
+        result = check_table(read_rows(field.filename, bytes(data)), spoken, i18n.lang_of(request))
     except Exception as problem:
-        return web.json_response({"ok": False, "problems": [f"The file could not be read: {problem}"],
+        return web.json_response({"ok": False, "problems": [i18n.say(request, f"The file could not be read: {problem}")],
                                   "lines": [], "languages": [], "count": 0})
     token = None
     if result["ok"]:
@@ -605,10 +691,12 @@ async def save_upload(request):
 
 
 async def template(request):
-    text = ("speaker Français,Français,speaker English,English\n"
+    # The name columns may be headed "speaker" or "personnage" (see speaker_column_language).
+    who = "personnage" if i18n.lang_of(request) == "fr" else "speaker"
+    text = (f"{who} Français,Français,{who} English,English\n"
             "Le Capitaine,\"Quel est ce pays, mon ami ?\",The Captain,\"What country, friend, is this?\"\n")
     return web.Response(text=text, content_type="text/csv", charset="utf-8",
-                        headers={"Content-Disposition": "attachment; filename=caption-template.csv"})
+                        headers={"Content-Disposition": "attachment; filename=" + ("modele-sous-titres.csv" if who == "personnage" else "caption-template.csv")})
 
 
 # ---------- live links for setup pages ----------
@@ -620,7 +708,7 @@ async def control_ws(request):
     show = show_for(request)
     ws = web.WebSocketResponse(heartbeat=15)
     await ws.prepare(request)
-    send = lambda: asyncio.ensure_future(_safe_send(ws, show.snapshot(private=True)))
+    send = lambda: asyncio.ensure_future(_safe_send(ws, _said(request, show.snapshot(private=True))))
     show.listeners.add(send)
     send()
     try:
@@ -629,6 +717,13 @@ async def control_ws(request):
     finally:
         show.listeners.discard(send)
     return ws
+
+
+def _said(request, snap):
+    """A staff snapshot with its status line in the person's language."""
+    if snap.get("detail"):
+        snap["detail"] = i18n.say(request, snap["detail"])
+    return snap
 
 
 async def _safe_send(ws, data):
@@ -657,7 +752,13 @@ async def audio_ws(request):
     if not request.app["speech_ready"]:
         raise web.HTTPServiceUnavailable(text="The speech service key is not set.")
     pid = show.production["id"] if show.production else ""
-    owner = request.app["audio"].setdefault(pid, {"ws": None, "grace": None, "stopping": False, "sound_at": 0})
+    return await _audio_link(request, show, pid)
+
+
+async def _audio_link(request, show, key, refuse=None):
+    """Carry one computer's sound to a show until Stop, a drop or a limit. `key` names the
+    sound link (a production, or a demo try). `refuse`, if given, returns a reason not to start."""
+    owner = request.app["audio"].setdefault(key, {"ws": None, "grace": None, "stopping": False, "sound_at": 0})
     old = owner["ws"]
     if old is not None and not old.closed:
         if time.monotonic() - owner["sound_at"] < AUDIO_SILENT_S:
@@ -665,12 +766,18 @@ async def audio_ws(request):
         # No sound on the old link for a while: it has dropped without the server noticing yet
         # (usually the same computer reconnecting). The new link takes over; captions continue.
         owner["ws"] = None
-        await old.close(code=WSCloseCode.GOING_AWAY, message=b"Replaced by a new connection.")
+        await old.close(code=WSCloseCode.GOING_AWAY, message=i18n.fit_reason(i18n.say(request, "Replaced by a new connection.")))
     ws = web.WebSocketResponse(heartbeat=15, max_msg_size=256 * 1024)
     await ws.prepare(request)
+    grace = owner["grace"]
+    resuming = grace is not None and not grace.done() and not owner["stopping"]
+    problem = None if resuming or refuse is None else refuse()
+    if problem:              # said on the page; the page does not reconnect
+        await ws.close(code=WSCloseCode.GOING_AWAY, message=i18n.fit_reason(i18n.say(request, problem)))
+        return ws
     owner["ws"] = ws
     owner["sound_at"] = time.monotonic()
-    grace, owner["grace"] = owner["grace"], None
+    owner["grace"] = None
     if grace and not grace.done():
         if owner["stopping"]:
             await grace            # a stop already under way: let it finish, then start again
@@ -680,9 +787,9 @@ async def audio_ws(request):
         await show.start()         # does nothing if captions are still running
     except RuntimeError as problem:
         owner["ws"] = None
-        await ws.close(message=str(problem).encode()[:120])
+        await ws.close(message=i18n.fit_reason(i18n.say(request, str(problem))))
         return ws
-    watch = asyncio.ensure_future(_watch_forgotten(show, ws, owner))
+    watch = asyncio.ensure_future(_watch_forgotten(show, ws, owner, lang=i18n.lang_of(request)))
     try:
         async for msg in ws:
             if msg.type == WSMsgType.BINARY:
@@ -700,7 +807,146 @@ async def audio_ws(request):
     return ws
 
 
-async def _watch_forgotten(show, ws, owner, every=None):
+# ---------- public demo (a copy with DEMO=1) ----------
+# 15 December 2026: "i want a visitor to play with all the videos and try them out";
+# "yes use live AI with limits"; "Do not use recorded runs! i already said to use live ai".
+# Visitors need no sign-in. Each try is private (its own "room"): it never appears in the list of
+# running plays, so one visitor never moves another visitor's phone or a staff-run play. Limits keep
+# the cost small (about US$0.006-0.008 a minute of sound at Mistral): a try lasts at most
+# DEMO_RUN_MAX_S and stops after DEMO_SILENCE_S with no words; at most DEMO_MAX_LIVE tries at once;
+# at most DEMO_DAILY_S of listening a day (server memory; starts again after a restart).
+DEMO_RUN_MAX_S = 15 * 60
+DEMO_SILENCE_S = 90
+DEMO_MAX_LIVE = int(os.environ.get("DEMO_MAX_LIVE", "2"))
+DEMO_DAILY_S = int(os.environ.get("DEMO_DAILY_MINUTES", "180")) * 60
+DEMO_ROOM_IDLE_S = 30 * 60      # a try nobody has looked at for this long is forgotten
+DEMO_ROOMS_PER_HOUR = 30        # new tries per connection per hour
+
+
+def _demo_plays(app):
+    """Plays a visitor can try: captions and a video."""
+    out = []
+    for p in app["store"].productions():
+        if not p.get("count") or not p.get("youtube"):
+            continue
+        out.append({k: p.get(k, "") for k in ("id", "title", "title_fr", "author", "author_fr", "youtube", "spoken")}
+                   | {"languages": p.get("languages") or [], "count": p["count"]})
+    return out
+
+
+def _demo_day(app):
+    today = time.strftime("%Y-%m-%d")
+    day = app["demo_day"]
+    if day.get("date") != today:
+        day.clear()
+        day.update(date=today, used=0.0)
+    return day
+
+
+def demo_seconds_left(app):
+    now = time.monotonic()
+    running = sum(now - began for began in app["demo_running"].values())
+    return max(0, DEMO_DAILY_S - _demo_day(app)["used"] - running)
+
+
+def demo_live_count(app):
+    return sum(1 for r in app["rooms"].values() if r["show"].listening())
+
+
+def _forget_old_rooms(app):
+    now = time.monotonic()
+    for token, r in list(app["rooms"].items()):
+        if (not r["show"].listening() and not r["show"].phones and now - r["last"] > DEMO_ROOM_IDLE_S
+                and token not in app["demo_running"]):
+            del app["rooms"][token]
+            app["audio"].pop("room:" + token, None)
+
+
+def demo_only(handler):
+    async def wrapped(request):
+        if not request.app["demo"]:
+            raise web.HTTPNotFound()
+        return await handler(request)
+    return wrapped
+
+
+async def front_page(request):
+    """A demo copy greets visitors with the demo; any other copy with the guests' phone screen."""
+    return html_page(request, "demo.html" if request.app["demo"] else "phone.html")
+
+
+@demo_only
+async def demo_plays(request):
+    app = request.app
+    return web.json_response({"plays": _demo_plays(app), "speech_ready": app["speech_ready"],
+                              "live_now": demo_live_count(app), "max_live": DEMO_MAX_LIVE,
+                              "minutes_left_today": int(demo_seconds_left(app) // 60),
+                              "run_max_minutes": DEMO_RUN_MAX_S // 60}, headers=NO_STORE)
+
+
+@demo_only
+async def demo_new_room(request):
+    """A private try of one play for one visitor."""
+    if not same_origin(request):
+        raise web.HTTPForbidden()
+    app = request.app
+    try:
+        data = await request.json()
+    except ValueError:
+        raise web.HTTPBadRequest()
+    pid = str(data.get("id", ""))
+    if pid not in {p["id"] for p in _demo_plays(app)}:
+        raise web.HTTPNotFound(text="That scene isn't available.")
+    now = time.monotonic()
+    who = client_address(request)
+    recent = [t for t in app["demo_made"].get(who, []) if now - t < 3600]
+    if len(recent) >= DEMO_ROOMS_PER_HOUR:
+        raise web.HTTPTooManyRequests(text="Too many tries from this connection. Please wait an hour.")
+    app["demo_made"][who] = recent + [now]
+    _forget_old_rooms(app)
+    token = secrets.token_urlsafe(9)
+    show = Show(app["store"], app["speech"], app["translator"], pid)
+    show.silence_stop_s = DEMO_SILENCE_S
+    app["rooms"][token] = {"show": show, "pid": pid, "last": now}
+    return web.json_response({"room": token, "phone": public_url(request) + "/d/" + token}, headers=NO_STORE)
+
+
+def _demo_refusal(app, token, said):
+    def refuse():
+        said["refused"] = True
+        if not app["speech_ready"]:
+            return "The demo can't listen right now. Please try again later."
+        if demo_seconds_left(app) < 60:
+            return "Today's demo time is used up. Please come back tomorrow."
+        if demo_live_count(app) >= DEMO_MAX_LIVE:
+            return "Other people are trying the demo right now. Please try again in a few minutes."
+        show = app["rooms"][token]["show"]
+        show.run_max_s = min(DEMO_RUN_MAX_S, demo_seconds_left(app))
+        said["refused"] = False
+        return None
+    return refuse
+
+
+@demo_only
+async def demo_audio_ws(request):
+    """Like /ws/audio, for a visitor's own try: no sign-in, but limits."""
+    if not same_origin(request):
+        raise web.HTTPForbidden()
+    app = request.app
+    token = request.query.get("d", "")
+    show = show_for(request)          # 404 for an unknown or forgotten try
+    began = time.monotonic()
+    said = {"refused": False}
+    app["demo_running"][token] = began
+    try:
+        return await _audio_link(request, show, "room:" + token, refuse=_demo_refusal(app, token, said))
+    finally:
+        app["demo_running"].pop(token, None)
+        if not said["refused"]:      # count the listening time against today's demo time
+            _demo_day(app)["used"] += time.monotonic() - began
+
+
+async def _watch_forgotten(show, ws, owner, every=None, lang="en"):
     """Stop captions nobody is using: nothing heard for 10 minutes, or 3 hours in all. The setup
     page is told why and does not reconnect (a close with a reason ends it for good)."""
     while not ws.closed:
@@ -709,7 +955,7 @@ async def _watch_forgotten(show, ws, owner, every=None):
         if reason:
             log.info("captions stopped by themselves: %s", reason)
             owner["forgotten"] = reason
-            await ws.close(code=WSCloseCode.GOING_AWAY, message=reason.encode()[:120])
+            await ws.close(code=WSCloseCode.GOING_AWAY, message=i18n.fit_reason(i18n.say_in(lang, reason)))
             return
 
 
@@ -724,7 +970,7 @@ async def _stop_later(show, owner):
 
 
 # ---------- app ----------
-def content_policy(host):
+def content_policy(host, framed_by_self=False):
     """What pages may load. Scripts only from this app (plus YouTube's player on the setup
     page, and the sound helper the setup page makes itself); live links only to this app;
     no other site may show these pages inside a frame. Inline styles are allowed (the pages
@@ -737,20 +983,22 @@ def content_policy(host):
         "media-src 'self' data:",
         "font-src 'self'",
         f"connect-src 'self' wss://{host} ws://{host}",
-        "frame-src https://www.youtube-nocookie.com https://www.youtube.com",
+        "frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com",
         "worker-src 'self' blob:",
         "object-src 'none'",
         "base-uri 'none'",
         "form-action 'self'",
-        "frame-ancestors 'none'",
+        # A demo try's phone screen is shown inside the demo page, on this site only.
+        "frame-ancestors 'self'" if framed_by_self else "frame-ancestors 'none'",
     ])
 
 
 def _security_headers(request, resp_headers):
     resp_headers.setdefault("X-Content-Type-Options", "nosniff")
     resp_headers.setdefault("Referrer-Policy", "same-origin")
-    resp_headers.setdefault("X-Frame-Options", "DENY")
-    resp_headers.setdefault("Content-Security-Policy", content_policy(request.host))
+    framed = request.path.startswith("/d/")
+    resp_headers.setdefault("X-Frame-Options", "SAMEORIGIN" if framed else "DENY")
+    resp_headers.setdefault("Content-Security-Policy", content_policy(request.host, framed))
     if request.headers.get("X-Forwarded-Proto", request.scheme) == "https":
         resp_headers.setdefault("Strict-Transport-Security", "max-age=15552000")
     # Pages, scripts and styles: browsers check for a newer copy every time, so phones and
@@ -765,6 +1013,11 @@ async def headers(request, handler):
         resp = await handler(request)
     except web.HTTPException as problem:     # redirects and errors get the same protections
         _security_headers(request, problem.headers)
+        # Error messages in the person's language (written in English in the code).
+        if problem.status >= 400 and problem.content_type == "text/plain" and problem.text:
+            french = i18n.say(request, problem.text)
+            if french != problem.text:
+                problem.text = french
         raise
     if not getattr(resp, "prepared", False):   # live links are already under way
         _security_headers(request, resp.headers)
@@ -821,6 +1074,7 @@ def make_app(data_dir=None, password=None, speech=None, translator=None, public=
     app = web.Application(middlewares=[headers], client_max_size=6_000_000)
     store = Store(data_dir)
     app["store"] = store
+    app["speech_kind"] = "practice" if practice else service
     app["password"] = password
     app["secret"] = (os.environ.get("SESSION_SECRET") or secrets.token_hex(32)).encode()
     app["secure_cookies"] = os.environ.get("INSECURE_COOKIES") != "1"
@@ -829,6 +1083,11 @@ def make_app(data_dir=None, password=None, speech=None, translator=None, public=
     app["practice"] = practice
     if practice and not store.productions():
         _add_sample(store)
+    app["demo"] = os.environ.get("DEMO") == "1"
+    app["rooms"] = {}               # demo try token -> {"show", "pid", "last"}
+    app["demo_running"] = {}        # demo try token -> when its sound link opened
+    app["demo_day"] = {}            # {"date", "used"}: seconds of demo listening today
+    app["demo_made"] = {}           # connection -> when it made recent tries
     app["pending"] = {}
     app["wrong"] = {}               # connection -> times of recent wrong passwords
     app["audio"] = {}               # production id -> the device sending its sound
@@ -842,19 +1101,27 @@ def make_app(data_dir=None, password=None, speech=None, translator=None, public=
         for owner in app["audio"].values():
             if owner.get("grace") and not owner["grace"].done():
                 owner["grace"].cancel()
-        for show in app["shows"].values():
+        for show in list(app["shows"].values()) + [r["show"] for r in app["rooms"].values()]:
             await show.stop()
         await translator.close()
 
     app.on_cleanup.append(on_cleanup)
     r = app.router
-    r.add_get("/", page("phone.html"))
+    r.add_get("/", front_page)
+    r.add_get("/guest", page("phone.html"))
     r.add_get("/p/{pid}", page("phone.html"))
+    r.add_get("/d/{room}", demo_only(page("phone.html")))
+    r.add_get("/api/demo/plays", demo_plays)
+    r.add_post("/api/demo/rooms", demo_new_room)
+    r.add_get("/ws/demo-audio", demo_audio_ws)
     r.add_get("/plays", plays)
     r.add_get("/state", state)
     r.add_get("/ws", phone_ws)
     r.add_get("/qr.svg", qr_svg)
     r.add_get("/help", page("help.html"))
+    r.add_get("/privacy", privacy_page)
+    r.add_get("/ai", page("ai.html"))   # How this app uses AI (17 December 2026)
+    r.add_get("/lang/{code}", choose_language)
     r.add_get("/login", login_page)
     r.add_post("/login", login)
     r.add_get("/logout", logout)

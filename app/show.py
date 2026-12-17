@@ -34,6 +34,18 @@ SILENCE_STOP_S = 45 * 60      # no words heard for this long: captions stop (a f
 RUN_MAX_S = 4 * 60 * 60       # no run lasts longer than this (pre-show, a long play and an interval)
 
 
+def _span(seconds):
+    """4 hours, 45 minutes, 90 seconds: how long, in words."""
+    seconds = int(seconds)
+    if seconds >= 3600 and seconds % 3600 == 0:
+        n = seconds // 3600
+        return f"{n} hour" + ("s" if n != 1 else "")
+    if seconds >= 60 and seconds % 60 == 0:
+        n = seconds // 60
+        return f"{n} minute" + ("s" if n != 1 else "")
+    return f"{seconds} seconds"
+
+
 class Show:
     def __init__(self, store, speech, translator, pid=None, clock=time.monotonic):
         self.store = store
@@ -78,6 +90,9 @@ class Show:
         self.heard_log = deque(maxlen=4000)   # (seconds since Start, new words)
         self.moves = deque(maxlen=2000)       # (seconds since Start, line, passed-over lines, action)
         self.runs = deque(maxlen=6)           # summaries of earlier runs, newest last
+        # Limits for this show's runs. A demo visitor's try is much shorter (see DEMO_* in main.py).
+        self.run_max_s = None           # None: RUN_MAX_S
+        self.silence_stop_s = None      # None: SILENCE_STOP_S
         self.load(pid)
 
     # ---------- production ----------
@@ -226,14 +241,16 @@ class Show:
 
     def forgotten(self):
         """Why captions should stop by themselves, or None: nothing heard for 45 minutes, or the
-        run has lasted 4 hours. The message is shown on the setup page."""
+        run has lasted 4 hours (shorter for a demo visitor's try). The message is shown on the setup page."""
         if not self.listening() or self.run_began is None:
             return None
         now = self.clock()
-        if now - self.run_began >= RUN_MAX_S:
-            return "Captions stopped after 4 hours, the longest a run can last. Press Start captions to begin again."
-        if now - getattr(self, "last_words", self.run_began) >= SILENCE_STOP_S:
-            return "Captions stopped: nothing heard for 45 minutes. Press Start captions to begin again."
+        run_max = self.run_max_s if self.run_max_s is not None else RUN_MAX_S
+        silence = self.silence_stop_s if self.silence_stop_s is not None else SILENCE_STOP_S
+        if now - self.run_began >= run_max:
+            return f"Captions stopped after {_span(self.run_max_s or 4 * 3600)}, the longest a run can last. Press Start captions to begin again."
+        if now - getattr(self, "last_words", self.run_began) >= silence:
+            return f"Captions stopped: nothing heard for {_span(self.silence_stop_s or 45 * 60)}. Press Start captions to begin again."
         return None
 
     async def stop(self, reason=""):

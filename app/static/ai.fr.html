@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- French twin of ai.html: same ids and links. -->
+<title>L’IA dans cette application – Odyssey phone captions</title>
+<link rel="stylesheet" href="/static/app.css">
+<style>
+.help{max-width:860px}
+.help h2{font-size:24px;margin-top:8px}
+.help p,.help li{font-size:17px;line-height:1.55}
+.help ul{padding-left:24px;margin:0;display:flex;flex-direction:column;gap:8px}
+@media print{.top,.noprint{display:none}.card{border:none;padding:0}}
+</style>
+</head>
+<body>
+<header class="top">
+<div class="brand"><b>Odyssey Theatre</b><span>Sous-titres sur téléphone</span></div>
+<nav aria-label="Menu principal">
+<a href="/help">Aide</a>
+<a href="/privacy">Confidentialité</a>
+<a href="/lang/en?next=__HERE__" lang="en" hreflang="en">English</a>
+</nav>
+</header>
+<main class="help">
+
+<section class="card">
+<h1 style="font-size:30px">L’intelligence artificielle dans cette application</h1>
+<p style="margin:0">Cette page explique comment Stage Captions utilise l’intelligence artificielle (IA).</p>
+</section>
+
+<section class="card" aria-labelledby="build-h">
+<h2 id="build-h">1. La création de l’application</h2>
+<p style="margin:0">Une personne bénévole d’<a href="https://www.odysseytheatre.ca" target="_blank" rel="noopener">Odyssey&#32;Theatre</a> a créé l’application avec des assistants de programmation à base d’IA : Claude (d’Anthropic) et, pour une première version d’essai, Codex (d’OpenAI).</p>
+<p style="margin:0">L’application repose sur des logiciels libres et gratuits créés par d’autres : le langage de programmation Python, aiohttp (fait fonctionner le site Web), openpyxl (lit les tableurs de sous-titres), segno (crée les codes QR), NoSleep.js (garde l’écran des téléphones allumé), ainsi que les polices Atkinson Hyperlegible et Space Grotesk. Son serveur fonctionne sous Linux, il est hébergé par Elestio sur un serveur d’OVHcloud, et son code est conservé sur GitHub. Nous ne pouvons pas savoir si l’IA a servi à créer chacun de ces éléments. Plusieurs d’entre eux, dont Python, acceptent maintenant du travail fait avec des outils d’IA, à condition qu’une personne le vérifie (<a href="https://devguide.python.org/getting-started/ai-tools/" target="_blank" rel="noopener">lignes directrices de Python sur les outils d’IA</a>, en anglais).</p>
+</section>
+
+<section class="card" aria-labelledby="words-h">
+<h2 id="words-h">2. Les textes de ce site Web</h2>
+<p style="margin:0">Les instructions, les menus et les pages d’aide sont en français et en anglais. Une personne les a rédigés en travaillant avec Claude. Le site Web a pour seul but de rendre l’application facile à utiliser. Quand le contenu change dans une langue, Claude fait le même changement dans l’autre langue, puis compare les deux versions pour vérifier qu’elles sont claires et qu’elles disent la même chose. Les textes du site font partie du code de l’application, publié comme logiciel libre sur GitHub : <a href="https://github.com/Staffordshire-Projects/stage-captions" target="_blank" rel="noopener">github.com/Staffordshire-Projects/stage-captions</a>.</p>
+</section>
+
+<section class="card" aria-labelledby="captions-h">
+<h2 id="captions-h">3. Les sous-titres</h2>
+<p style="margin:0">Chaque théâtre rédige ses propres sous-titres, en plusieurs langues s’il le souhaite, et les téléverse dans un tableur. L’application affiche les sous-titres exactement comme ils sont dans le tableur. Elle n’écrit, ne traduit et ne modifie aucun texte. S’il manque une des langues du théâtre sur une ligne, l’application refuse le fichier au lieu de combler le vide par traduction automatique. Certains téléphones traduisent les pages automatiquement; la page des sous-titres contient donc une instruction cachée qui désactive cette traduction.</p>
+<p style="margin:0">Après la série de représentations, le théâtre supprime le tableur.</p>
+</section>
+
+<section class="card" aria-labelledby="show-h">
+<h2 id="show-h">4. Pendant la représentation</h2>
+<p style="margin:0">Pendant une représentation, un ordinateur portable envoie le son des micros de la scène au serveur de l’application, à Beauharnois, au Québec. Le serveur transmet le son à Mistral AI, une entreprise française, qui transforme la parole en texte. L’application compare ce texte au texte téléversé, par une simple comparaison de mots (sans IA), et passe au sous-titre suivant seulement quand elle trouve une correspondance claire.</p>
+<p style="margin:0">En plus du son, l’application envoie au service de reconnaissance vocale jusqu’à 100 noms de personnages et mots à majuscule tirés du tableur, pour l’aider à bien les écrire.</p>
+<p style="margin:0">Le public ne voit jamais le texte produit par Mistral. L’application le garde dans la mémoire du serveur seulement jusqu’au prochain démarrage des sous-titres, pour que le personnel puisse vérifier que les sous-titres ont bien fonctionné. Ni l’application ni le serveur n’enregistrent ou ne conservent le son. Mistral n’utilise pas le son pour entraîner ses systèmes. Elle le garde jusqu’à 30 jours pour détecter les abus, puis l’efface.</p>
+<p style="margin:0">Au lieu des sous-titres appuyés par l’IA, une personne du personnel peut afficher chaque sous-titre à la main, en appuyant sur « Suivante » au bon moment.</p>
+</section>
+
+<section class="card" aria-labelledby="unused-h">
+<h2 id="unused-h">Fonction inutilisée</h2>
+<p style="margin:0">L’application contient une fonction cachée et inachevée, appelée « suppositions de l’IA », qui pourrait montrer au public une transcription en direct, générée par l’IA, de ce que disent vraiment les interprètes. Elle pourrait un jour servir pour des spectacles avec de l’improvisation, ou pour des discours publics et des services religieux. Ce n’est pas prévu pour le moment : elle n’est pas assez précise.</p>
+</section>
+
+<p style="margin:0;text-align:center">Mis à jour le 17 décembre 2026 · <a href="/privacy">Confidentialité · Privacy</a></p>
+</main>
+</body>
+</html>

@@ -476,7 +476,7 @@ async def test_change_play_link_is_on_guest_screens(client):
     """Two demos may run at once (4 December): a hidden "Change play" link appears
     when another play is running too, and leads to the list of running plays."""
     page = await (await client.get("/")).text()
-    assert page.count("data-other hidden") == 2 and 'href="/"' in page
+    assert page.count("data-other hidden") == 2 and 'href="/guest"' in page
 
 
 async def sign_in_as(client, role, password):
@@ -546,8 +546,14 @@ async def test_unknown_user_name_cannot_sign_in(client):
 
 
 async def test_each_copy_shows_its_own_theatre_name(client):
-    """10 December: "where does it show the theatre?" One copy of the app per theatre."""
-    assert "Odyssey Theatre" in await (await client.get("/login")).text()
+    """10 December: "where does it show the theatre?" One copy of the app per theatre, and a new
+    copy must not call itself Odyssey (Odyssey does not run other theatres' copies)."""
+    login = await (await client.get("/login")).text()
+    assert "Theatre name not set" in login and "Odyssey" not in login
+    for path in ("/", "/help"):
+        text = await (await client.get(path)).text()
+        assert "Odyssey Theatre" not in text, path
+    assert "Theatre name not set" not in await (await client.get("/")).text()
     await sign_in(client)
     r = await client.post("/api/settings", json={"theatre_name": "  Théâtre  <Test> "})
     assert r.status == 200
@@ -556,6 +562,8 @@ async def test_each_copy_shows_its_own_theatre_name(client):
         assert "Théâtre &lt;Test&gt;" in text and "Odyssey Theatre" not in text, path
     assert (await (await client.get("/api/overview")).json())["theatre"] == "Théâtre <Test>"
     await client.post("/api/settings", json={"theatre_name": ""})
+    assert "Theatre name not set" in await (await client.get("/login")).text()
+    await client.post("/api/settings", json={"theatre_name": "Odyssey Theatre"})
     assert "Odyssey Theatre" in await (await client.get("/login")).text()
 
 
@@ -612,3 +620,28 @@ def _fast_sleep(real):
     async def sleep(s, *a, **k):
         return await real(min(s, 0.02), *a, **k)
     return sleep
+
+
+async def test_privacy_page(client):
+    """10 December: a bilingual privacy notice, linked from the guest start screens."""
+    r = await client.get("/privacy")
+    assert r.status == 200
+    text = await r.text()
+    assert "Confidentialité" in text and "Privacy" in text
+    assert "Mistral AI" in text and "30 days" in text and "30 jours" in text
+    assert "{{" not in text and "Odyssey" not in text
+    assert 'href="/privacy"' in await (await client.get("/")).text()
+
+
+async def test_ai_page(client):
+    """17 December 2026: a theatre with a no-AI policy asked how the app uses AI. Plain page at /ai,
+    in English and French, linked from the privacy page and Help; the credit stays Odyssey Theatre."""
+    r = await client.get("/ai")
+    assert r.status == 200
+    text = await r.text()
+    assert "How this app uses AI" in text and "Mistral AI" in text and "30 days" in text
+    assert "Odyssey&#32;Theatre" in text and "Theatre name not set" not in text
+    fr = await (await client.get("/ai", headers={"Cookie": "odc_lang=fr"})).text()
+    assert "Pendant la représentation" in fr and "30 jours" in fr
+    assert 'href="/ai"' in await (await client.get("/privacy")).text()
+    assert 'href="/ai"' in await (await client.get("/help")).text()

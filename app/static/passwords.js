@@ -1,6 +1,9 @@
 // Passwords page: the admin sets the manager and operator passwords; the manager sets the
+// Words in the page's language (French pages have lang="fr"; 15 December: bilingual site).
+const T = (en, fr) => (document.documentElement.lang === 'fr' ? fr : en);
 // operator's (10 December: "we can't use one password for all").
 const $ = (id) => document.getElementById(id);
+const LABEL = { manager: T('Captions manager', 'Gestion des sous-titres'), operator: T('Captions operator', 'Régie des sous-titres') };
 
 function toast(text) {
   const t = $('toast'); t.textContent = text; t.style.display = 'block';
@@ -15,8 +18,9 @@ async function load() {
   for (const role of ['manager', 'operator']) {
     $('box-' + role).hidden = !info.can_set.includes(role);
     $('state-' + role).textContent = info.set[role]
-      ? 'Set. Saving a new one replaces it.'
-      : 'Not set yet: no one can sign in as ' + role + ' until you set it.';
+      ? T('Set. Saving a new one replaces it.', 'Déjà réglé. Un nouveau mot de passe remplacera l’ancien.')
+      : T('Not set yet: no one can sign in as ' + LABEL[role] + ' until you set it.',
+        'Pas encore réglé : personne ne peut se connecter comme « ' + LABEL[role] + ' » avant que vous le régliez.');
   }
   $('box-admin').hidden = info.role !== 'admin';
 }
@@ -25,13 +29,14 @@ for (const role of ['manager', 'operator']) {
   $('form-' + role).addEventListener('submit', async (e) => {
     e.preventDefault();
     const pw = $('new-' + role).value, again = $('again-' + role).value;
-    if (pw !== again) { toast('The two passwords are different. Please type them again.'); return; }
+    if (pw !== again) { toast(T('The two passwords are different. Please type them again.', 'Les deux mots de passe sont différents. Veuillez les taper de nouveau.')); return; }
     const r = await fetch('/api/passwords', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ role, password: pw }) });
     if (!r.ok) { toast(await r.text()); return; }
     $('new-' + role).value = $('again-' + role).value = '';
-    toast('The ' + role + ' password is saved. Give it only to the people who need it.');
+    toast(T('The ' + LABEL[role] + ' password is saved. Give it only to the people who need it.',
+      'Le mot de passe « ' + LABEL[role] + ' » est enregistré. Donnez-le seulement aux personnes qui en ont besoin.'));
     load();
   });
 }

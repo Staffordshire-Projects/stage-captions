@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Aide – Sous-titres sur téléphone – Odyssey Theatre</title>
+<link rel="stylesheet" href="/static/app.css">
+<style>
+.help{max-width:860px}
+.help h2{font-size:24px;margin-top:8px}
+.help h3{font-size:19px;margin-top:6px}
+.help p,.help li{font-size:17px;line-height:1.55}
+.help ol,.help ul{padding-left:24px;margin:0;display:flex;flex-direction:column;gap:8px}
+.help .toc a{display:block;padding:8px 0;font-size:17px}
+.help .tip{background:#E6EEF3;border-radius:12px;padding:14px 18px}
+.help .warn{background:#FFF4E0;border-radius:12px;padding:14px 18px}
+.help table{min-width:0}
+.help td,.help th{font-size:16px}
+.help kbd{font-family:inherit;font-weight:700;background:#F2F4F7;border:1px solid #C9CFD8;border-radius:6px;padding:1px 6px}
+.help .btn{font-weight:700;color:var(--ink);background:#F2F4F7;border:1px solid #C9CFD8;border-radius:6px;padding:1px 6px;white-space:nowrap}
+@media print{.top,.noprint{display:none}.card{border:none;padding:0}}
+</style>
+</head>
+<body>
+<header class="top">
+<div class="brand"><b>Odyssey Theatre</b><span>Sous-titres sur téléphone</span></div>
+<nav aria-label="Menu principal">
+<a href="/setup">Lancer les sous-titres</a>
+<a href="/setup/captions">Productions et sous-titres</a>
+<a href="/help" aria-current="page">Aide</a>
+<a href="/lang/en?next=__HERE__" lang="en" hreflang="en">English</a>
+</nav>
+</header>
+<main class="help">
+
+<section class="card">
+<h1 style="font-size:30px">Aide : comment utiliser les sous-titres sur téléphone</h1>
+<p style="margin:0">Cette application affiche les répliques des comédiens sur le téléphone du public, en français, en anglais ou dans une autre langue, pendant une pièce ou une vidéo. Un ordinateur écoute la représentation et les sous-titres avancent tout seuls.</p>
+<p style="margin:0"><strong>Il vous faut :</strong> un ordinateur avec <strong>Microsoft Edge</strong> ou <strong>Google Chrome</strong>, une connexion Internet, votre rôle et son mot de passe (voir <a href="#roles">Qui se connecte</a>), et le tableau de sous-titres de la pièce (s’il n’est pas encore chargé). Le public n’a besoin que de son téléphone, avec ses données mobiles ou le Wi-Fi.</p>
+<nav class="toc noprint" aria-label="Sur cette page">
+<a href="#quick">1. Démarrage rapide : une démo en 6 étapes</a>
+<a href="#before">2. Avant l’arrivée du public : une vérification de 5 minutes</a>
+<a href="#guests">3. Aider le public avec son téléphone</a>
+<a href="#add">4. Ajouter une pièce et ses sous-titres</a>
+<a href="#table">5. Comment faire un tableau de sous-titres</a>
+<a href="#names">6. Les noms des personnages dans d’autres langues</a>
+<a href="#settings">7. Réglages avancés : sous-titrage manuel</a>
+<a href="#problems">8. En cas de problème</a>
+<a href="#know">9. Bon à savoir</a>
+<a href="#roles">Qui se connecte</a>
+</nav>
+<p class="noprint" style="margin:0"><button class="primary" type="button" id="printHelp">Imprimer cette aide</button></p>
+</section>
+
+<section class="card" id="quick">
+<h2>1. Démarrage rapide : une démo en 6 étapes</h2>
+<ol>
+<li><strong>Ouvrez la page de préparation.</strong> Dans Edge ou Chrome, sur l’ordinateur, allez sur ce site Web et cliquez sur <strong>Connexion du personnel</strong> en haut à droite (ou ajoutez <strong>/setup</strong> à la fin de l’adresse). Choisissez le rôle <strong>Régie des sous-titres</strong>, tapez le mot de passe de la régie, puis cliquez sur <span class="btn">Se connecter</span>. La connexion reste active environ 14 heures.</li>
+<li><strong>Choisissez la pièce.</strong> En haut, sous <strong>Production</strong>, choisissez la pièce. Les étiquettes grises montrent la langue que parlent les comédiens et les langues que les téléphones peuvent choisir. Chaque pièce a son propre code QR : le public voit seulement les sous-titres de la pièce devant lui.</li>
+<li><strong>Démarrez les sous-titres.</strong> Sous <strong>D’où vient le son</strong>, gardez <strong>La vidéo de cette page</strong> pour une démo. (Pour un spectacle en direct, choisissez <strong>Un micro</strong>, par exemple un micro de scène branché à l’ordinateur.) Cliquez sur le grand bouton bleu <span class="btn">Démarrer les sous-titres</span>. Une courte note explique la fenêtre suivante : votre navigateur demande de partager cet onglet et montre une image de la page. C’est normal; seul le son est utilisé. Activez <strong>Partager aussi l’audio de l’onglet</strong> si vous le voyez, puis cliquez sur <span class="btn">Partager</span>.</li>
+<li><strong>Lancez la vidéo</strong> au début de la pièce, après la publicité s’il y en a. Sous le bouton, <strong>Son</strong> devrait indiquer « Le son arrive » et <strong>Entendu</strong> montre les mots que l’application entend. Les sous-titres commencent dès qu’elle reconnaît une réplique.
+<br><strong>Les voix seulement :</strong> lors d’un spectacle en direct, envoyez à l’ordinateur seulement la voix des comédiens : demandez à la personne au son un mixage séparé (un « départ auxiliaire ») avec seulement les micros des comédiens, sans musique, effets sonores ni public. La musique et le bruit rendent les sous-titres moins précis, coûtent de l’argent pendant que l’application écoute, et peuvent l’empêcher de se mettre en pause pendant l’entracte. Avec un seul micro de scène, dirigez-le vers l’aire de jeu et loin des haut-parleurs.<br><strong>Informez les comédiens :</strong> avant le premier spectacle sous-titré, dites aux comédiens que leur voix est envoyée à un service de reconnaissance vocale pour créer les sous-titres, et combien de temps ce service garde le son (voir <a href="/privacy">Confidentialité</a>). L’application elle-même n’enregistre aucun son.
+<br><strong>Niveau du son :</strong> avec <strong>La vidéo de cette page</strong>, le volume de l’ordinateur n’a pas d’importance, mais le son de la vidéo ne doit pas être coupé (sa propre icône de haut-parleur). Avec un micro ou une console de son, visez environ 2 à 4 barres vertes quand les gens parlent : pas 1, et pas toujours au maximum. Réglez-le pendant une répétition.</li>
+<li><strong>Montrez le code QR au public.</strong> À droite, sous <strong>3. Le public scanne le code</strong>, cliquez sur <span class="btn">Afficher en plein écran</span> pour le montrer en grand sur une télé ou un projecteur, ou sur <span class="btn">Imprimer une affiche</span>. Le public le scanne avec l’appareil photo de son téléphone. (Voir <a href="#guests">Aider le public</a>.)</li>
+<li><strong>Arrêtez à la fin.</strong> Cliquez sur le bouton rouge <span class="btn">Arrêter les sous-titres</span>. C’est tout.</li>
+</ol>
+<p class="tip"><strong>Plusieurs pièces à la fois :</strong> jusqu’à trois pièces (par exemple deux productions et une démo) peuvent fonctionner en même temps, chacune depuis son propre ordinateur. Sur chaque ordinateur, choisissez la pièce de cet ordinateur avant d’appuyer sur <span class="btn">Démarrer les sous-titres</span>. Les pièces déjà en marche affichent <strong>· sous-titres en marche</strong> dans la liste.</p>
+<p class="tip"><strong>Astuce :</strong> pendant que ça tourne, la boîte <strong>Ce que les téléphones montrent</strong> affiche exactement ce que lit le public : vous pouvez la surveiller sans téléphone.</p>
+</section>
+
+<section class="card" id="before">
+<h2>2. Avant l’arrivée du public : une vérification de 5 minutes</h2>
+<ol>
+<li>L’ordinateur est branché et connecté à Internet.</li>
+<li>Vous pouvez vous connecter (<strong>Connexion du personnel</strong> en haut à droite de la page principale) et la bonne pièce est choisie.</li>
+<li>L’état à côté du bouton indique <strong>Prêt</strong>. Si une boîte rouge dit que la clé du service de reconnaissance vocale n’est pas réglée, voir <a href="#problems">En cas de problème</a>.</li>
+<li>Scannez le code QR avec <strong>votre propre téléphone</strong>. Touchez une langue, puis <span class="btn">Afficher les sous-titres</span>. Laissez votre téléphone sur cet écran.</li>
+<li>Sur l’ordinateur, cliquez sur <span class="btn">Démarrer les sous-titres</span>, faites jouer la première minute de la vidéo et vérifiez que les répliques apparaissent sur votre téléphone. Cliquez sur <span class="btn">Arrêter les sous-titres</span> et revenez au début de la vidéo.</li>
+</ol>
+</section>
+
+<section class="card" id="guests">
+<h2>3. Aider le public avec son téléphone</h2>
+<p>Lisez ces consignes à voix haute, ou montrez l’affiche imprimée. Elles sont aussi sur la page de préparation, en français et en anglais.</p>
+<ol>
+<li>Ouvrez l’appareil photo du téléphone et visez le code QR. Touchez le lien qui apparaît.</li>
+<li>Touchez votre langue.</li>
+<li>Touchez une taille de texte (Petit, Moyen ou Grand). L’exemple montre la taille des sous-titres. Puis touchez <span class="btn">Afficher les sous-titres</span>.</li>
+<li>Pour changer la taille du texte plus tard, touchez l’écran, puis l’icône des réglages en haut à droite.</li>
+<li>Baissez la luminosité de l’écran et coupez les notifications.</li>
+</ol>
+<p class="tip"><strong>Garder les téléphones sombres :</strong> sur les téléphones Android, les sous-titres s’ouvrent en plein écran, ce qui cache la barre d’adresse du navigateur et la barre du haut du téléphone. L’icône carrée en haut à droite active ou désactive le plein écran. Les iPhone ne permettent pas aux pages Web de passer en plein écran; tourner le téléphone à l’horizontale rend les barres de Safari plus petites. Sur tous les téléphones, la petite ligne du haut et la ligne d’état deviennent presque noires après quelques secondes. Un toucher les fait revenir.</p>
+<h3>Questions fréquentes du public</h3>
+<ul>
+<li><strong>« C’est écrit que les sous-titres commenceront bientôt. »</strong> C’est normal avant le début de la pièce ou avant que la première réplique soit reconnue. Gardez la page ouverte.</li>
+<li><strong>« Le code QR ne fait rien. »</strong> Vérifiez que le téléphone a des données mobiles ou est connecté au Wi-Fi. On peut aussi taper l’adresse affichée sous le code QR.</li>
+<li><strong>« Je veux changer de langue ou de taille. »</strong> Touchez la petite icône des réglages en haut à droite des sous-titres.</li>
+<li><strong>« Ce n’est pas la bonne pièce. »</strong> Quand deux pièces sont en marche en même temps, un lien <strong>Changer de pièce · Change play</strong> apparaît sous les choix de langue et de taille, et dans les réglages des sous-titres. Il donne la liste des pièces en marche. On peut aussi scanner de nouveau le code QR de la bonne pièce.</li>
+<li><strong>« Mon écran est devenu noir. »</strong> Touchez-le. Les sous-titres reviennent tout seuls et rattrapent la réplique en cours.</li>
+<li><strong>« Ai-je besoin d’une application ou d’un compte? »</strong> Non. Ça fonctionne dans le navigateur Web habituel du téléphone.</li>
+</ul>
+</section>
+
+<section class="card" id="add">
+<h2>4. Ajouter une pièce et ses sous-titres</h2>
+<ol>
+<li>Sur la page de préparation, cliquez sur <span class="btn">Productions et sous-titres</span> en haut.</li>
+<li>Cliquez sur <span class="btn">+ Ajouter une production</span> et tapez le nom de la pièce.</li>
+<li>Collez le lien YouTube (s’il y en a un), choisissez la langue que <strong>parlent les comédiens</strong>, et cliquez sur <span class="btn">Enregistrer les détails</span>.</li>
+<li>Sous <strong>Tableau de sous-titres</strong>, glissez le fichier dans la boîte en pointillé, ou cliquez sur <strong>choisissez un fichier</strong>. (Comment en faire un : voir la section suivante.)</li>
+<li>L’application vérifie le tableau. Si elle indique <strong>Prêt à enregistrer</strong>, regardez les noms des personnages et les premières répliques affichés, puis cliquez sur <span class="btn">Enregistrer les sous-titres</span>.</li>
+<li>Si elle indique <strong>Non enregistré</strong>, elle vous dit ce qui manque (par exemple, le français à la ligne 14). Corrigez le tableau et cliquez sur <span class="btn">Téléverser un tableau corrigé</span>. Rien ne change tant qu’un tableau ne passe pas la vérification.</li>
+<li>Pour utiliser la pièce, retournez à <span class="btn">Lancer les sous-titres</span> et choisissez-la sous <strong>Production</strong>.</li>
+</ol>
+<p class="warn"><strong>Note :</strong> vous ne pouvez pas changer de pièce pendant que les sous-titres sont en marche. Cliquez d’abord sur <span class="btn">Arrêter les sous-titres</span>.</p>
+</section>
+
+<section class="card" id="table">
+<h2>5. Comment faire un tableau de sous-titres</h2>
+<p>Un tableau de sous-titres est une feuille de calcul : une ligne par sous-titre, dans l’ordre où les répliques sont dites. Vous pouvez le faire dans Excel ou Google Sheets. Dans Google Sheets, utilisez <strong>Fichier › Télécharger › Microsoft Excel</strong> ou <strong>Valeurs séparées par des virgules</strong>, puis téléversez ce fichier.</p>
+<table>
+<thead><tr><th scope="col">personnage Français</th><th scope="col">Français</th><th scope="col">personnage English</th><th scope="col">English</th></tr></thead>
+<tbody>
+<tr><td>Viola</td><td>Amis, quel est ce pays ?</td><td>Viola</td><td lang="en">What country, friend, is this?</td></tr>
+<tr><td>Le Capitaine</td><td>L'Illyrie, madame.</td><td lang="en">Captain</td><td lang="en">This is Illyria, lady.</td></tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Première ligne :</strong> le nom des colonnes. Utilisez <strong>personnage Français</strong>, <strong>Français</strong>, <strong>personnage English</strong> et <strong>English</strong>. (Les en-têtes <strong>speaker Français</strong> et <strong>speaker English</strong> fonctionnent aussi.)</li>
+<li><strong>Une ou plusieurs langues.</strong> Un tableau peut avoir une seule langue (par exemple seulement l’anglais) ou plusieurs. Chaque langue du tableau doit être remplie à chaque ligne : l’application refuse un tableau où il en manque, et ne comble jamais un trou par traduction automatique. Avec une seule langue, le public saute le choix de la langue.</li>
+<li><strong>D’autres langues :</strong> ajoutez une colonne au nom de la langue, par exemple <strong>Español</strong>, et une colonne <strong>personnage Español</strong> à côté pour les noms. Elle apparaît automatiquement dans la liste des langues du public, et chaque ligne doit être remplie.</li>
+<li><strong>Gardez les sous-titres courts.</strong> Coupez les longues tirades en plusieurs lignes, d’environ une ou deux phrases chacune. Les sous-titres courts sont plus faciles à lire et plus faciles à suivre pour l’application.</li>
+<li>Nommez les colonnes de langue dans cette langue ou en anglais : <strong>中文</strong> ou <strong>Chinese</strong>, <strong>العربية</strong> ou <strong>Arabic</strong>. L’arabe, l’hébreu, le persan et l’ourdou s’affichent automatiquement de droite à gauche sur les téléphones.</li>
+<li>Le nom de chaque personnage va dans le tableau, à côté de chaque langue (voir <a href="#names">Noms des personnages</a>).</li>
+<li>Les autres colonnes (comme <strong>note</strong>) sont permises; l’application les ignore.</li>
+<li>Un modèle vide se trouve sur la page <span class="btn">Productions et sous-titres</span> : cliquez sur <strong>Télécharger un modèle vide</strong>.</li>
+</ul>
+</section>
+
+<section class="card" id="names">
+<h2>6. Les noms des personnages dans d’autres langues</h2>
+<p>Le public qui lit en français préfère voir <strong>Le Capitaine</strong> plutôt que <strong>Captain</strong>, et celui qui lit en chinois a besoin du nom en caractères chinois. Chaque langue a donc sa propre colonne de noms dans le tableau de sous-titres, juste à côté. Copiez les noms du texte traduit en même temps que les répliques.</p>
+<ul>
+<li><strong>Nom des colonnes :</strong> le mot <strong>personnage</strong> (ou <strong>speaker</strong>) et la langue : <strong>personnage Français</strong>, <strong>personnage English</strong>, <strong>personnage 中文</strong> (ou <strong>personnage Chinese</strong>).</li>
+<li><strong>Remplissez le nom à chaque ligne</strong>, de la même façon chaque fois. Dans Excel ou Google Sheets, vous pouvez copier un nom vers le bas d’une colonne.</li>
+<li><strong>Une simple colonne personnage</strong> (seulement <strong>personnage</strong> ou <strong>speaker</strong>) est facultative. Les téléphones l’utilisent là où une langue n’a pas de nom. Les tableaux faits avant novembre 2026 avec seulement une colonne speaker fonctionnent encore.</li>
+<li><strong>Au téléversement</strong>, l’application donne la liste du nom de chaque personnage dans chaque langue et signale les lignes sans nom, ou un personnage qui a deux noms dans une même langue. Vous pouvez quand même enregistrer. Pour corriger un nom, corrigez le tableau et téléversez-le de nouveau.</li>
+<li>Après l’enregistrement, la liste reste sous <strong>Noms des personnages</strong> sur la page de la pièce.</li>
+</ul>
+<div class="tip">
+<h3 style="margin:0 0 6px">Exemple à vérifier : Le Duc ou Orsino?</h3>
+<p style="margin:0 0 8px">Dans <em>La Nuit des rois</em> (<em lang="en">Twelfth Night</em>), la traduction française (François-Victor Hugo, 1873) attribue les répliques d’Orsino au <strong>Duc</strong> : la colonne <strong>personnage Français</strong> dit donc <strong>Le Duc</strong> là où l’anglais dit <strong>Orsino</strong>. Posez-vous ces questions :</p>
+<ul>
+<li><strong>Le public francophone saura-t-il de qui il s’agit?</strong> Les autres personnages l’appellent Orsino. Une personne qui voit « Le Duc » au-dessus de ses répliques et entend « Orsino » sur scène pourrait ne pas faire le lien.</li>
+<li><strong>Est-ce que ça correspond au texte français?</strong> Le nom au-dessus d’une réplique devrait correspondre à la façon dont les sous-titres français nomment le personnage. Hugo écrit « sir Tobie » : <strong>Sir Tobie</strong> est donc juste pour Sir Toby.</li>
+<li><strong>Est-ce le même partout?</strong> Utilisez un seul nom par personnage. Ne mélangez pas « Le Duc » et « Orsino ».</li>
+</ul>
+<p style="margin:8px 0 0">Pour cette pièce, les deux choix se défendent : <strong>Le Duc</strong> suit le traducteur, <strong>Orsino</strong> correspond à ce que le public entend. Pour utiliser Orsino, changez les noms dans la colonne <strong>personnage Français</strong> et téléversez le tableau de nouveau.</p>
+</div>
+<ul>
+<li><strong>Les rôles se traduisent, les noms pas toujours.</strong> « Captain » ou « A Servant » change habituellement; « Viola », habituellement pas.</li>
+<li><strong>Alphabets non latins</strong> (chinois, arabe, japonais…) : remplissez chaque personnage, car un nom en lettres latines détonne. Demandez à une personne qui traduit : beaucoup de personnages célèbres ont déjà une graphie reconnue.</li>
+<li><strong>L’application n’invente et ne traduit jamais les noms.</strong> Un nom manquant affiche le nom de la colonne <strong>personnage</strong>, ou celui de la première langue qui en a un.</li>
+</ul>
+</section>
+
+<section class="card" id="settings">
+<h2>7. Réglages avancés : sous-titrage manuel</h2>
+<p>Au bas de la page <span class="btn">Lancer les sous-titres</span>, cliquez sur <strong>Réglages avancés</strong> pour les ouvrir. Ils sont fermés par défaut.</p>
+<h3>Afficher le sous-titrage manuel (avance manuelle de secours)</h3>
+<p>Désactivé sauf si vous en avez besoin. Une fois coché, une personne peut faire avancer les sous-titres à la main depuis un téléphone, par exemple si les sous-titres automatiques se perdent :</p>
+<ol>
+<li>Sur un téléphone, ouvrez l’adresse affichée dans la boîte et ajoutez <strong>/next</strong>. Connectez-vous comme <strong>Régie des sous-titres</strong>.</li>
+<li>Appuyez sur <span class="btn">Prendre la main</span>. Les sous-titres automatiques font une pause.</li>
+<li>Appuyez sur le grand bouton <span class="btn">Suivante</span> au début de chaque nouvelle réplique. <span class="btn">Précédente</span> recule d’une réplique; <span class="btn">Pause</span> vide l’écran.</li>
+<li>Appuyez sur <span class="btn">Rendre la main à l’automatique</span> pour que l’application suive de nouveau toute seule.</li>
+</ol>
+</section>
+
+<section class="card" id="problems">
+<h2>8. En cas de problème</h2>
+<div class="scroll"><table>
+<thead><tr><th scope="col">Ce que vous voyez</th><th scope="col">Quoi faire</th></tr></thead>
+<tbody>
+<tr><td>« Veuillez autoriser le micro »</td><td>Cliquez sur la petite icône à gauche de la barre d’adresse du navigateur, réglez <strong>Micro</strong> sur <strong>Autoriser</strong>, rechargez la page et cliquez de nouveau sur <span class="btn">Démarrer les sous-titres</span>.</td></tr>
+<tr><td>« Pas encore de son » sous le bouton Démarrer</td><td>Vérifiez que la vidéo joue avec son propre volume monté. Si vous avez choisi <strong>Un micro</strong> sur un ordinateur qui n’en a pas, choisissez plutôt <strong>La vidéo de cette page</strong>, cliquez sur <span class="btn">Arrêter les sous-titres</span>, puis de nouveau sur <span class="btn">Démarrer les sous-titres</span>, et activez <strong>Partager aussi l’audio de l’onglet</strong>.</td></tr>
+<tr><td>« En direct », mais aucune réplique n’apparaît</td><td>Attendez 20 secondes : l’application doit d’abord entendre quelques mots clairs. Si la vidéo commence par de la musique ou une publicité, c’est normal. Si rien n’apparaît après une minute, cliquez sur <span class="btn">Arrêter les sous-titres</span> puis sur <span class="btn">Démarrer les sous-titres</span>.</td></tr>
+<tr><td>Les sous-titres sautent des répliques courtes ou arrivent un peu en retard</td><td>C’est normal pour des sous-titres automatiques; ils se rattrapent à la prochaine réplique claire. Pour un spectacle important, pensez au sous-titrage manuel (section 7).</td></tr>
+<tr><td>« Reconnexion… »</td><td>La connexion Internet a été coupée un instant. L’application réessaie toute seule. Si l’écran indique <strong>l’écoute a échoué</strong>, vérifiez Internet, puis cliquez sur <span class="btn">Démarrer les sous-titres</span>.</td></tr>
+<tr><td>« Les sous-titres de cette production sont déjà en marche sur un autre appareil »</td><td>Un autre ordinateur ou un autre onglet fait déjà fonctionner les sous-titres de <strong>cette pièce</strong>. Vérifiez que vous avez choisi la bonne pièce en haut. Si c’est la bonne, arrêtez les sous-titres sur l’autre ordinateur, ou fermez cet onglet et attendez une minute.</td></tr>
+<tr><td>Un téléphone du public affiche « Choisissez la pièce »</td><td>La personne a ouvert l’adresse générale au lieu du code QR d’une pièce. Demandez-lui de toucher la bonne pièce, ou de scanner le code QR de nouveau.</td></tr>
+<tr><td>Boîte rouge : « La clé du service de reconnaissance vocale n’est pas encore réglée »</td><td>Il manque au serveur sa clé d’écoute. Communiquez avec la personne qui s’occupe du serveur des sous-titres (ci-dessous).</td></tr>
+<tr><td>La page de connexion réapparaît</td><td>Votre connexion a expiré (après environ 14 heures). Reconnectez-vous; rien n’est perdu.</td></tr>
+<tr><td>Les téléphones du public affichent « Connexion perdue »</td><td>Leur téléphone a perdu Internet. Il se reconnecte tout seul; demandez-leur de vérifier les données mobiles ou le Wi-Fi.</td></tr>
+<tr><td>La page ne s’ouvre pas du tout</td><td>Vérifiez la connexion Internet de l’ordinateur. Si les autres sites Web fonctionnent, le serveur des sous-titres est peut-être en panne : communiquez avec la personne ci-dessous.</td></tr>
+</tbody>
+</table></div>
+<p class="tip"><strong>Qui s’occupe de l’application de sous-titres :</strong> l’Administration de votre théâtre (la personne qui l’a installée). Dites-lui ce que vous avez vu, l’heure et la pièce.</p>
+</section>
+
+<section class="card" id="roles">
+<h2>Qui se connecte</h2>
+<p style="margin:0">Sur la page de connexion, choisissez votre <strong>Rôle</strong> et tapez le mot de passe de ce rôle :</p>
+<ul>
+<li><strong>Régie des sous-titres</strong> : fait fonctionner les sous-titres pendant le spectacle et imprime l’affiche QR. Souvent la régie du spectacle, sur le même ordinateur portable.</li>
+<li><strong>Gestion des sous-titres</strong> : ajoute les pièces et téléverse les tableaux de sous-titres. Règle le mot de passe de la régie sur la page <strong>Mots de passe</strong>.</li>
+<li><strong>Administration</strong> : installe l’application de sous-titres et s’en occupe. Règle tous les mots de passe, le nom du théâtre et les réglages avancés.</li>
+</ul>
+<p class="tip" style="margin:0">Changer un mot de passe déconnecte toutes les personnes qui utilisent l’ancien. Gardez les mots de passe dans un gestionnaire de mots de passe : l’application ne peut pas les afficher de nouveau.</p>
+<p style="margin:0"><strong>Langue :</strong> le lien <strong>English</strong> ou <strong>Français</strong> en haut de chaque page change la langue des écrans. Votre choix est gardé dans ce navigateur.</p>
+</section>
+<section class="card" id="know">
+<h2>9. Bon à savoir</h2>
+<ul>
+<li><strong>Les sous-titres automatiques ne sont pas parfaits.</strong> Ils peuvent être un peu en retard ou sauter une réplique courte. Ils ne montrent jamais une réplique avant que l’ordinateur l’ait entendue.</li>
+<li><strong>Cette application n’enregistre ni ne conserve aucun son.</strong> Pendant que les sous-titres fonctionnent, le son est envoyé au service d’écoute, Mistral. Mistral peut le garder jusqu’à 30 jours pour détecter les abus, et ne l’utilise pas pour entraîner son IA.</li>
+<li><strong>Le public n’a besoin ni de compte ni d’application</strong>, seulement du navigateur Web de son téléphone.</li>
+<li><strong>Quel navigateur :</strong> utilisez Microsoft Edge ou Google Chrome sur l’ordinateur. D’autres navigateurs, comme Firefox, pourraient ne pas pouvoir envoyer le son. Les téléphones du public peuvent utiliser n’importe quel navigateur.</li>
+<li><strong>Gardez les mots de passe privés.</strong> Le mot de passe de la régie permet de faire fonctionner les sous-titres; celui de la gestion permet de changer les pièces et les sous-titres. Le public n’en a jamais besoin.</li>
+<li><strong>L’écoute coûte un peu d’argent</strong> pendant que les sous-titres fonctionnent (environ 50 cents l’heure). Cliquez sur <span class="btn">Arrêter les sous-titres</span> quand vous avez fini.</li>
+<li><strong>Les entractes se gèrent tout seuls.</strong> Après environ 3 minutes sans paroles, l’application se met en pause (rien n’est facturé) et recommence à écouter toute seule quand le son revient. Les téléphones du public gardent la dernière réplique. Si vous oubliez d’arrêter, les sous-titres s’arrêtent tout seuls après 45 minutes de silence, ou 4 heures en tout.</li>
+</ul>
+</section>
+<p style="margin:0;text-align:center"><a href="/privacy">Confidentialité · Privacy</a> · <a href="/ai">L’IA dans cette application</a></p>
+</main>
+<script src="/static/help.js"></script>
+</body>
+</html>
