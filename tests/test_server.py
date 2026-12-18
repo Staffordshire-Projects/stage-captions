@@ -639,7 +639,7 @@ async def test_ai_page(client):
     r = await client.get("/ai")
     assert r.status == 200
     text = await r.text()
-    assert "How this app uses AI" in text and "Mistral AI" in text and "30 days" in text
+    assert "How this application uses AI" in text and "Mistral AI" in text and "30 days" in text
     assert "Odyssey&#32;Theatre" in text and "Theatre name not set" not in text
     fr = await (await client.get("/ai", headers={"Cookie": "odc_lang=fr"})).text()
     assert "Pendant la représentation" in fr and "30 jours" in fr

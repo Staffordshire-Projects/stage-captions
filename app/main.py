@@ -1120,7 +1120,7 @@ def make_app(data_dir=None, password=None, speech=None, translator=None, public=
     r.add_get("/qr.svg", qr_svg)
     r.add_get("/help", page("help.html"))
     r.add_get("/privacy", privacy_page)
-    r.add_get("/ai", page("ai.html"))   # How this app uses AI (17 December 2026)
+    r.add_get("/ai", page("ai.html"))   # How this application uses AI (17 December 2026)
     r.add_get("/lang/{code}", choose_language)
     r.add_get("/login", login_page)
     r.add_post("/login", login)

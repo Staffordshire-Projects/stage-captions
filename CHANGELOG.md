@@ -6,7 +6,7 @@
   messages. A Français / English link at the top of each page; the browser's language decides
   until someone chooses. Guest phones and the QR sign stay bilingual as before. A change in
   either language must be made in the other too; the tests check the pages.
-- New page **How this app uses AI** (`/ai`), in French and English, linked from the privacy
+- New page **How this application uses AI** (`/ai`), in French and English, linked from the privacy
   page, Help and the demo page.
 - Public demo (`DEMO=1`): visitors choose a scene, share the video's sound and watch the
   captions live on the page and on their own phone, within daily limits.

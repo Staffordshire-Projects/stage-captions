@@ -167,7 +167,7 @@ own address, passwords and plays.
 - Scripts and translations stay on your server, never in this repository.
 - The code includes an experimental "AI guesses" feature that translates what was heard
   with a language model. It is switched off (`AI_GUESSES_AVAILABLE` in `app/show.py`).
-- Every copy has a page, **How this app uses AI** (`/ai`, in French and English), that sets out
+- Every copy has a page, **How this application uses AI** (`/ai`, in French and English), that sets out
   plainly where AI is and is not used: in building the app, in writing its website text, in
   listening during a show, and not in writing or translating captions. Odyssey's copy:
   [cc.odysseytheatre.ca/ai](https://cc.odysseytheatre.ca/ai). Update it if you change the
@@ -184,7 +184,7 @@ own address, passwords and plays.
 | `/setup/passwords` | Manager, admin | Set passwords |
 | `/help` | Everyone | Step-by-step instructions |
 | `/privacy` | Everyone | Privacy notice, in French and English |
-| `/ai` | Everyone | How this app uses AI |
+| `/ai` | Everyone | How this application uses AI |
 | `/guest` | Guests | The phone captions, when `/` is the demo page (`DEMO=1`) |
 | `/next` | Operator | Manual Next and Back, if switched on in advanced settings |
 
